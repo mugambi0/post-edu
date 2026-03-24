@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+venv_liberty/
+ENV/
+env/
+*.log
+
+# Credentials
+# *.json files now allowed since repo is private
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files
+*~ 
+*.bak
+apply_liberty - v*.py
+
+# Secrets
+*.json
+!offline_rows_post.example.json
+!offline_rows_post.json
+!saved_sheets.json

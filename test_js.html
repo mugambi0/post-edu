@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JavaScript Test</title>
+</head>
+<body>
+    <h1>JavaScript Test Page</h1>
+    <p id="test">If JavaScript is working, this text will change.</p>
+    <button onclick="testClick()">Click Me</button>
+    
+    <script>
+        alert('JavaScript is working!');
+        document.getElementById('test').textContent = 'SUCCESS! JavaScript is running!';
+        document.getElementById('test').style.color = 'green';
+        
+        function testClick() {
+            alert('Button clicked!');
+        }
+    </script>
+</body>
+</html>

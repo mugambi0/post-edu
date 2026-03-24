@@ -1,0 +1,75 @@
+# Post University Bot Configuration
+# Edit the values below and save this file, then run: python apply_post_playwright.py
+
+# Sheet name (worksheet tab name in your Google Sheet)
+SHEET_NAME=Bot - Post
+
+# Starting row number
+START_ROW=44
+
+# Ending row number  
+END_ROW=50
+
+# Google Sheet ID (from URL: https://docs.google.com/spreadsheets/d/{SHEET_ID}/...)
+SHEET_ID=1ghSYrNli8OjQlSjrIxc_CzBlYfR64BjspUBTKxot360
+
+# AdsPower API Key
+ADSPOWER_API_KEY=a00d28ee7aace9dba5d28af41bac627a
+
+# AdsPower API URL (use 127.0.0.1 if local.adspower.net fails)
+ADSPOWER_API_URL=http://127.0.0.1:50325
+
+# Proxy Configuration
+PROXY_ENABLED=false
+PROXY_ROTATION_URL=
+
+# AdsPower Profile ID (optional - if set, will use this profile for all applications)
+ADSPOWER_PROFILE_ID=
+
+# AdsPower Profile IDs (optional - comma-separated list for random selection)
+ADSPOWER_PROFILE_IDS=k148l3jv,k14o9dx0,k15ngqpy,k162l919,k18je00n,k18wyf5r,k19e79ux,k19g7yi7
+
+# AdsPower API behavior overrides
+ADSPOWER_SKIP_FINGERPRINT=true
+ADSPOWER_SKIP_CACHE_CLEAR=true
+
+# Stealth settings
+STEALTH_ENABLED=true
+
+# Humanization settings
+HUMANIZATION_ENABLED=true
+HUMANIZATION_FAST=false
+
+# Typing speed in Characters Per Minute (CPM)
+# 400 (realistic), 600 (fast), 800 (very fast)
+TYPING_CPM=400
+
+# Press Enter after filling fields
+PRESS_ENTER_AFTER_FILL=false
+
+# Programs to skip (comma-separated, case-insensitive)
+SKIP_PROGRAMS=Nursing
+
+# Randomize program selection (true/false)
+RANDOMIZE_PROGRAM=true
+
+# Degree selection mode: bachelors | undergraduate | random
+DEGREE_MODE=random
+
+# Optional comma-separated course whitelist selected in GUI
+# Example: Data Science,Psychology,Sport Management
+SELECTED_PROGRAMS=Accounting,Biology,Business Administration,Business Intelligence and Analytics,Child Studies,Communication and Media Studies,Computer Information Systems,Computer Science,Criminal Justice,Data Science,Early Childhood Education,Entrepreneurship,Finance,Gaming and Esports Management,Human Resource Management,Human Services,Legal Studies,Management,Marketing,Psychology,Sport Management
+
+# Google Sheets connect behavior (fail-fast to avoid long startup stalls)
+SHEETS_CONNECT_RETRIES=3
+SHEETS_CONNECT_RETRY_DELAY=2
+SHEETS_CONNECT_ATTEMPT_TIMEOUT=60
+SHEETS_TOKEN_URI_FALLBACK=https://www.googleapis.com/oauth2/v4/token
+
+# Offline mode fallback when Google OAuth/Sheets is blocked
+# Set true to run from local JSON rows instead of Google Sheets
+OFFLINE_ROWS_ENABLED=false
+OFFLINE_ROWS_FILE=offline_rows_post.json
+
+# Race preference for ethnicity selection
+RACE_PREFERENCE=White

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bot Telemetry Test</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f5f0;
+        --ink: #1b1b1b;
+        --accent: #0e7a6f;
+        --muted: #6a6a6a;
+        --panel: #ffffff;
+        --line: #dcd6cc;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(circle at 20% 10%, #fff 0%, var(--bg) 55%);
+        color: var(--ink);
+      }
+      header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      header h1 {
+        margin: 0 0 6px 0;
+        font-size: 20px;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 16px 24px 24px;
+      }
+      @media (max-width: 900px) {
+        main { grid-template-columns: 1fr; }
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      }
+      .panel h2 {
+        margin: 0 0 10px 0;
+        font-size: 16px;
+      }
+      label {
+        display: block;
+        margin: 10px 0 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      input, textarea, select, button {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-size: 14px;
+        background: #fff;
+      }
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .log {
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.45;
+        height: 360px;
+        overflow: auto;
+        background: #111;
+        color: #e8e8e8;
+        padding: 12px;
+        border-radius: 8px;
+      }
+      .chip {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        background: #f0efe9;
+        border: 1px solid var(--line);
+        font-size: 12px;
+        margin-right: 6px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Bot Telemetry Test</h1>
+      <p>Use this page to compare manual vs automated interaction timing and signal values.</p>
+    </header>
+    <main>
+      <section class="panel">
+        <h2>Test Form</h2>
+        <div class="row">
+          <div>
+            <label for="first">First Name</label>
+            <input id="first" name="first" autocomplete="given-name" />
+          </div>
+          <div>
+            <label for="last">Last Name</label>
+            <input id="last" name="last" autocomplete="family-name" />
+          </div>
+        </div>
+        <label for="email">Email</label>
+        <input id="email" name="email" autocomplete="email" />
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="4"></textarea>
+        <label for="select">Program</label>
+        <select id="select">
+          <option>Human Resource Management</option>
+          <option>Business Administration</option>
+          <option>Psychology</option>
+          <option>Criminal Justice</option>
+        </select>
+        <button id="submit" type="button">Submit</button>
+      </section>
+
+      <section class="panel">
+        <h2>Signals Snapshot</h2>
+        <div class="metrics" id="signals"></div>
+        <h2 style="margin-top: 14px;">Event Log</h2>
+        <div class="log" id="log"></div>
+      </section>
+    </main>
+
+    <script>
+      const logEl = document.getElementById("log");
+      const signalsEl = document.getElementById("signals");
+      const events = [];
+      const keys = [];
+      const moves = [];
+      const clicks = [];
+
+      function log(msg) {
+        const ts = new Date().toISOString();
+        events.push({ ts, msg });
+        logEl.textContent = events.map(e => `[${e.ts}] ${e.msg}`).join("\n");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function addSignal(label, value) {
+        const div = document.createElement("div");
+        div.className = "chip";
+        div.textContent = `${label}: ${value}`;
+        signalsEl.appendChild(div);
+      }
+
+      function snapshotSignals() {
+        signalsEl.innerHTML = "";
+        addSignal("webdriver", navigator.webdriver);
+        addSignal("platform", navigator.platform);
+        addSignal("language", navigator.language);
+        addSignal("languages", (navigator.languages || []).join(","));
+        addSignal("userAgent", navigator.userAgent);
+        addSignal("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+        addSignal("screen", `${screen.width}x${screen.height}`);
+        addSignal("viewport", `${window.innerWidth}x${window.innerHeight}`);
+      }
+
+      snapshotSignals();
+
+      document.addEventListener("mousemove", (e) => {
+        moves.push({ t: performance.now(), x: e.clientX, y: e.clientY });
+      });
+
+      document.addEventListener("click", (e) => {
+        clicks.push({ t: performance.now(), x: e.clientX, y: e.clientY });
+        log(`click @ ${e.clientX},${e.clientY}`);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        keys.push({ t: performance.now(), key: e.key });
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.id) {
+          log(`input: #${e.target.id} len=${e.target.value.length}`);
+        }
+      });
+
+      document.getElementById("submit").addEventListener("click", () => {
+        const keyIntervals = [];
+        for (let i = 1; i < keys.length; i++) {
+          keyIntervals.push(keys[i].t - keys[i - 1].t);
+        }
+        const avgKey = keyIntervals.length
+          ? (keyIntervals.reduce((a, b) => a + b, 0) / keyIntervals.length).toFixed(1)
+          : "n/a";
+
+        const moveIntervals = [];
+        for (let i = 1; i < moves.length; i++) {
+          moveIntervals.push(moves[i].t - moves[i - 1].t);
+        }
+        const avgMove = moveIntervals.length
+          ? (moveIntervals.reduce((a, b) => a + b, 0) / moveIntervals.length).toFixed(1)
+          : "n/a";
+
+        log("-- summary --");
+        log(`keys=${keys.length}, avgKeyIntervalMs=${avgKey}`);
+        log(`moves=${moves.length}, avgMoveIntervalMs=${avgMove}`);
+        log(`clicks=${clicks.length}`);
+      });
+    </script>
+  </body>
+</html>

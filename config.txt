@@ -1,0 +1,96 @@
+# Liberty Bot Configuration
+# Edit the values below and save this file, then run: ./run_liberty.sh
+
+# Sheet name (e.g., "apply_liberty", "trial")
+SHEET_NAME=apply_liberty
+
+# Starting row number
+START_ROW=465
+
+# Ending row number
+END_ROW=465
+
+# AdsPower API Key
+# Get this from AdsPower settings or contact support
+ADSPOWER_API_KEY=a00d28ee7aace9dba5d28af41bac627a
+
+# AdsPower API URL (use 127.0.0.1 if local.adspower.net fails)
+ADSPOWER_API_URL=http://127.0.0.1:50325
+
+# Proxy Configuration (5 minute rotation)
+PROXY_ENABLED=false
+PROXY_HOST=147.135.129.37
+PROXY_PORT=10044
+PROXY_USERNAME=AePP9
+PROXY_PASSWORD=Q1bQn
+PROXY_ROTATION_URL=https://iproxy.pro/api/rotateIp.php?key=8205f32efa174fe882282b9edf28e993
+
+# AdsPower Profile ID (optional - if set, will use this profile for all applications)
+ADSPOWER_PROFILE_ID=
+
+# AdsPower Profile IDs (optional - comma-separated list for random selection without API list call)
+ADSPOWER_PROFILE_IDS=k148l3jv,k14o9dx0,k15ngqpy,k162l919,k18je00n,k18wyf5r,k19e79ux,k19g7yi7
+
+# AdsPower API behavior overrides (true/false)
+ADSPOWER_SKIP_FINGERPRINT=true
+ADSPOWER_SKIP_CACHE_CLEAR=true
+
+# Stealth settings
+STEALTH_ENABLED=true
+# Humanization settings (using humanization-playwright library)
+# Enable/disable humanization features (true/false)
+HUMANIZATION_ENABLED=true
+
+# Use fast speeds for testing (true) or realistic speeds (false)
+HUMANIZATION_FAST=false
+
+# Typing speed in Characters Per Minute (CPM)
+# Recommended: 400 (realistic human), 600 (fast typist), 800 (very fast)
+# 400 CPM ≈ 150ms per character, 600 CPM ≈ 100ms per character
+TYPING_CPM=400
+
+# Press Enter after each field fill (true/false)
+PRESS_ENTER_AFTER_FILL=true
+
+
+
+# Programs to skip (comma-separated). Applies to both Associate and Bachelor.
+# Example: SKIP_PROGRAMS=Military History, Aviation, Flight
+SKIP_PROGRAMS=Military History, Paralegal Studies, Interdisciplinary Studies, Applied Statistics, Interior Design, IN Research, Aviation Maintenance Management, Nursing, Accounting, American Sign Language, Information Systems, Special Student (Non-Degree), Aviation, Aviation (Professional Pilot), Aviation Maintenance Management, Aviation Maintenance Management
+
+
+
+
+# Auto-retry rows with missing Liberty IDs (true/false)
+# If enabled, after running all rows, bot will automatically retry any rows
+# that don't have a Liberty ID yet, trying different courses each time
+AUTO_RETRY_MISSING_IDS=false
+
+# Claim account immediately after Liberty ID is obtained (true/false)
+# If true: Bot will claim the account right after getting Liberty ID during application
+# If false: Bot will only record Liberty ID, account claiming can be done manually later
+CLAIM_ACCOUNT_IMMEDIATELY=false
+
+# Application tweaks
+# Race preference to select in the Race/Ethnicity dropdown (leave blank to use bot default)
+RACE_PREFERENCE=White
+
+# Degree filter: Both, Associate, or Bachelor
+DEGREE_FILTER=Both
+
+# Password for account claiming (change this if you want a different password)
+# This password will be used when claiming accounts via the Claim Account feature
+PASSWORD_FOR_CLAIM_ACCOUNT=RUiru##2025
+
+# Google Sheets API retry settings (for handling rate limits)
+GSHEETS_RETRY_MAX=6
+GSHEETS_RETRY_BASE_SECONDS=2
+GSHEETS_RETRY_MAX_SECONDS=60
+
+# MANUAL RETRY MODES:
+# To retry all rows with missing Liberty IDs across the entire sheet:
+#   python apply_liberty_playwright_v2.py retry-all
+#
+# To retry missing Liberty IDs only within START_ROW to END_ROW range:
+#   python apply_liberty_playwright_v2.py retry-range
+LEAST_ADMISSIBLE_PROGRAMS=Paralegal Studies, Interdisciplinary Studies, Business, Applied Statistics, Applied Ministry, Interior Design, Interdisciplinary Research, Aviation Maintenance Management

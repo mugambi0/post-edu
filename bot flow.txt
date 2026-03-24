@@ -1,0 +1,500 @@
+Stage 1 
+_____________________________________________________________________________________
+
+Step 1
+
+<select aria-label="Campus" name="CampusId" id="CampusId" title="Location" required="" placeholder="Select a location" onchange="validateSelects(this)" autocomplete="off" data-gtm-form-interact-field-id="1">
+            <option value="default">Please select a location</option>
+                <option value="90">Online</option><option value="19402">Online Nursing</option>            <option value="19244">Main Campus (Waterbury, CT)</option></select>
+				
+Choose Online from the dropdown list
+
+Step 2
+
+<select aria-label="Area of Study" name="AreaOfStudyID" id="AreaOfStudyID" title="Area of Study" required="" placeholder="Select an Area of Study" onchange="validateSelects(this)" autocomplete="off" data-gtm-form-interact-field-id="3"><option value="default">Select a degree level</option><option data-campus="90" data-aos-id="5">Associate</option><option data-campus="90" data-aos-id="4">Bachelor's</option><option data-campus="90" data-aos-id="1">Certificate - Graduate</option><option data-campus="90" data-aos-id="6">Certificate - Undergrad</option><option data-campus="90" data-aos-id="7">Doctorate</option><option data-campus="90" data-aos-id="3">Master's</option></select>
+
+Choose Bachelors from the dropdown list
+
+
+Step 3
+
+<select aria-label="Program" name="ProgramId" id="ProgramId" title="Program" required="" placeholder="What would you like to study?" class="validation-error-field" onchange="validateSelects(this)" autocomplete="off" data-gtm-form-interact-field-id="4"><option value="default">Select a Program of Interest</option><option start-date="" data-campus="90" data-degree="Associate" data-aos="Associate" value="435">A.S. in Accounting</option><option start-date="" data-campus="90" data-degree="Associate" data-aos="Associate" value="185050">A.S. in Criminal Justice</option><option start-date="" data-campus="90" data-degree="Associate" data-aos="Associate" value="439">A.S. in Early Childhood Education</option><option start-date="" data-campus="90" data-degree="Associate" data-aos="Associate" value="436">A.S. in Legal Studies</option><option start-date="" data-campus="90" data-degree="Associate" data-aos="Associate" value="437">A.S. in Management</option><option start-date="" data-campus="90" data-degree="Associate" data-aos="Associate" value="438">A.S. in Marketing</option></select>
+
+Choose  random courses.program applied from the dropdown list
+ 
+ 
+ 
+Step 4
+
+<button class="next-step form-button btn" type="button" style="order: 50; display: block;">Next Step</button>
+Click on the Next Button
+
+_____________________________________________________________________________________
+
+Stage 2
+_____________________________________________________________________________________
+
+
+Step 5
+
+<input aria-label="First Name" name="firstname" id="firstname" value="" placeholder="First Name*" title="First Name" type="text" required="" maxlength="25" oninput="validateFirstLastName(this)">
+
+Fill in First name from the google sheet
+
+Step 6
+
+<input aria-label="Last Name" name="lastname" id="lastname" value="" placeholder="Last Name*" title="Last Name" type="text" required="" maxlength="25" oninput="validateFirstLastName(this)" data-gtm-form-interact-field-id="6">
+
+Fill in Last name from the google sheet
+
+
+Step 7 
+
+<input aria-label="Email" name="email" id="email" value="" placeholder="Email*" title="Email" type="email" required="" maxlength="75" oninput="validateEmail(this)" data-gtm-form-interact-field-id="7">
+
+Fill in email  from the google sheet
+
+Step 8 
+
+<input aria-label="Phone" name="dayphone" id="dayphone" value="" placeholder="Phone*" title="Phone" type="tel" required="" oninput="validatePhone(this)" data-gtm-form-interact-field-id="8">
+
+Fill in phone number  from the google sheet
+
+
+Step 9 
+
+<input aria-label="Zip Code" name="postalcode" id="postalcode" value="" placeholder="Zip Code*" title="Zip Code" type="tel" required="" maxlength="5" oninput="validateZip(this)" data-gtm-form-interact-field-id="9">
+
+Fill in Zip Code from the google sheet
+
+Step 10 
+
+<input type="radio" name="MilitaryAffiliation" id="MilitaryAffiliation126" value="126" data-validate="required" data-validate-field="MilitaryAffiliation">
+
+Click on the No Radio button (Are you, your spouse or parent (if you are 24 or younger) associated with the U.S. Military?
+
+Step 11
+
+<button name="submitBtn" id="submitBtn" type="submit" class="form-button btn">
+                    Get Started                </button>
+
+Click on the Get Started Button
+
+
+Step 12
+
+<div class="wp-block-button btn-primary" bis_skin_checked="1"><a class="wp-block-button__link wp-element-button" href="https://apply.post.edu/?venCode=PORGS&amp;venCampaign=APPLY" target="_blank" rel="noreferrer noopener">Apply Now | No App Fee</a></div>
+
+Click on the Apply Now button 
+
+
+_____________________________________________________________________________________
+
+Stage 3
+_____________________________________________________________________________________
+
+
+Program information
+
+Step 13
+
+<input class="gfield-choice-input" name="input_87" type="radio" value="online" id="choice_46_87_0" onchange="gformToggleRadioOther( this )" data-gtm-form-interact-field-id="0">
+
+Click on the online button 
+
+
+<select name="input_28" id="input_46_28" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="1"><option value="" selected="selected" class="gf_placeholder">Please Choose Area of Study</option><option value="Accounting">Accounting</option><option value="Accounting - CPA Track">Accounting – CPA Track</option><option value="Accounting - Master's Track">Accounting – Master's Track</option><option value="Alcohol and Drug Counseling">Alcohol and Drug Counseling</option><option value="Biology">Biology</option><option value="Business Administration">Business Administration</option><option value="Business Intelligence and Analytics">Business Intelligence and Analytics</option><option value="Business Partners">Business Partners</option><option value="Business Partners (Graduate)">Business Partners (Graduate)</option><option value="Child Studies">Child Studies</option><option value="Clinical Mental Health Counseling">Clinical Mental Health Counseling</option><option value="Communication and Media Studies">Communication and Media Studies</option><option value="Computer Information Systems">Computer Information Systems</option><option value="Computer Science">Computer Science</option><option value="Corporate Innovation">Corporate Innovation</option><option value="Counseling and Human Services">Counseling and Human Services</option><option value="Criminal Justice">Criminal Justice</option><option value="Data Science">Data Science</option><option value="Doctor of Business Administration">Doctor of Business Administration</option><option value="Early Childhood Education">Early Childhood Education</option><option value="Emergency Management and Homeland Security">Emergency Management and Homeland Security</option><option value="Entrepreneurship">Entrepreneurship</option><option value="Equine Studies">Equine Studies</option><option value="Finance">Finance</option><option value="Forensic Accounting">Forensic Accounting</option><option value="Gaming and Esports Management">Gaming and Esports Management</option><option value="High School Academy">High School Academy</option><option value="Higher Education Administration">Higher Education Administration</option><option value="Higher Education Leadership">Higher Education Leadership</option><option value="Human Resource Management">Human Resource Management</option><option value="Human Services">Human Services</option><option value="Leadership">Leadership</option><option value="Learning Design and Technology">Learning Design and Technology</option><option value="Legal Studies">Legal Studies</option><option value="Management">Management</option><option value="Marketing">Marketing</option><option value="Master of Business Administration">Master of Business Administration</option><option value="Master of Business Administration - SIBE">Master of Business Administration – SIBE</option><option value="Master of Education">Master of Education</option><option value="Master of Public Administration">Master of Public Administration</option><option value="Non Degree (Graduate)">Non Degree (Graduate)</option><option value="Non-Degree">Non-Degree</option><option value="Non-Profit Management">Non-Profit Management</option><option value="Nursing- Infection Prevention and Control Certificate">Nursing- Infection Prevention and Control Certificate</option><option value="Nursing- Infection Prevention and Control Certificate (SIMPath)">Nursing- Infection Prevention and Control Certificate (SIMPath)</option><option value="Nursing-Digital Credential">Nursing-Digital Credential</option><option value="Nursing-Digital Credential (SIMPath)">Nursing-Digital Credential (SIMPath)</option><option value="Nursing-DNP Educational Leadership">Nursing-DNP Educational Leadership</option><option value="Nursing-DNP Executive Leadership">Nursing-DNP Executive Leadership</option><option value="Nursing-DNP Executive Leadership Bridge">Nursing-DNP Executive Leadership Bridge</option><option value="Nursing-DNP Informatics Leadership">Nursing-DNP Informatics Leadership</option><option value="Nursing-DNP Informatics Leadership Bridge">Nursing-DNP Informatics Leadership Bridge</option><option value="Nursing-DNP Professional Leadership">Nursing-DNP Professional Leadership</option><option value="Nursing-Early Admissions Bachelor of Science Nursing">Nursing-Early Admissions Bachelor of Science Nursing</option><option value="Nursing-MBA Healthcare">Nursing-MBA Healthcare</option><option value="Nursing-MBA Healthcare  (SIMPath)">Nursing-MBA Healthcare  (SIMPath)</option><option value="Nursing-MSN Adult Gerontology Primary Care Nurse Practitioner">Nursing-MSN Adult Gerontology Primary Care Nurse Practitioner</option><option value="Nursing-MSN Case Management">Nursing-MSN Case Management</option><option value="Nursing-MSN Case Management (SIMPath)">Nursing-MSN Case Management (SIMPath)</option><option value="Nursing-MSN Education">Nursing-MSN Education</option><option value="Nursing-MSN Education (SIMPath)">Nursing-MSN Education (SIMPath)</option><option value="Nursing-MSN Family Nurse Practitioner">Nursing-MSN Family Nurse Practitioner</option><option value="Nursing-MSN Infection Prevention and Control">Nursing-MSN Infection Prevention and Control</option><option value="Nursing-MSN Infection Prevention and Control (SIMPath)">Nursing-MSN Infection Prevention and Control (SIMPath)</option><option value="Nursing-MSN Informatics">Nursing-MSN Informatics</option><option value="Nursing-MSN Informatics (SIMPath)">Nursing-MSN Informatics (SIMPath)</option><option value="Nursing-MSN Management and Organizational Leadership">Nursing-MSN Management and Organizational Leadership</option><option value="Nursing-MSN Management and Organizational Leadership (SIMPath)">Nursing-MSN Management and Organizational Leadership (SIMPath)</option><option value="Nursing-MSN Psychiatric Mental Health Nurse Practitioner">Nursing-MSN Psychiatric Mental Health Nurse Practitioner</option><option value="Nursing-MSN RN to BSN (Master's Track)">Nursing-MSN RN to BSN (Master's Track)</option><option value="Nursing-MSN RN to BSN (Master's Track) (SIMPath)">Nursing-MSN RN to BSN (Master's Track) (SIMPath)</option><option value="Nursing-MSN/MBA Healthcare">Nursing-MSN/MBA Healthcare</option><option value="Nursing-MSN/MBA Healthcare  (SIMPath)">Nursing-MSN/MBA Healthcare  (SIMPath)</option><option value="Nursing-RN to BSN">Nursing-RN to BSN</option><option value="Nursing-RN to BSN (SIMPath)">Nursing-RN to BSN (SIMPath)</option><option value="Nursing-Single Course Study (Graduate)">Nursing-Single Course Study (Graduate)</option><option value="Nursing-Single Course Study (Graduate) (SIMPath)">Nursing-Single Course Study (Graduate) (SIMPath)</option><option value="Nursing-Single Course Study (Undergrad)">Nursing-Single Course Study (Undergrad)</option><option value="Online Teaching">Online Teaching</option><option value="Paralegal">Paralegal</option><option value="Professional Counseling">Professional Counseling</option><option value="Project Management">Project Management</option><option value="Psychology">Psychology</option><option value="Sport Management">Sport Management</option></select>
+
+Accounting
+Biology
+Business Administration
+Business Intelligence and Analytics
+Child Studies
+Communication and Media Studies
+Computer Information Systems
+Computer Science
+Criminal Justice
+Data Science
+Early Childhood Education
+Entrepreneurship
+Finance
+Forensic Accounting
+Gaming and Esports Management
+Human Resource Management
+Human Services
+Legal Studies
+Management
+Marketing
+Psychology
+Sport Management
+
+choose a random course from the list above to apply for bachelors 
+
+
+
+Step 14
+
+<select name="input_27" id="input_46_27" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="6"><option value="" selected="selected" class="gf_placeholder">Please Choose a Degree Level</option><option value="Bachelor of Arts">Bachelor of Arts</option></select>
+
+Choose Bachelor from the dropdown list 
+
+_____________________________________________________________________________________
+
+Stage 4 - Program & Contact information
+
+_____________________________________________________________________________________
+
+Contact information
+
+Step 15
+
+<input type="text" name="input_13.3" id="input_46_13_3" value="" aria-required="true" maxlength="25">
+
+Fill in First name from the google sheet
+
+
+Step 16 
+
+<input type="text" name="input_13.6" id="input_46_13_6" value="" aria-required="true" maxlength="25">
+
+Fill in Last Name from the google sheet
+
+
+Step 17 
+
+<input class="" type="email" name="input_80" id="input_46_80" value="" aria-required="true" aria-invalid="false" maxlength="50">
+
+Fill in Email from the google sheet
+
+
+
+Step 18 
+
+<input class="" type="email" name="input_80_2" id="input_46_80_2" value="" aria-required="true" aria-invalid="false" maxlength="50">
+
+Fill in confirmation Email from the google sheet
+
+
+Step 19 
+
+<select name="input_331" id="input_46_331" class="large gfield_select" aria-invalid="false"><option value="" selected="selected" class="gf_placeholder">Please choose</option><option value="He, Him, His">He, Him, His</option><option value="She, Her, Hers">She, Her, Hers</option><option value="They, Them, Theirs">They, Them, Theirs</option></select>
+
+Choose gender from the dropdown list 
+he, him, his - male
+she, her, hers - female
+
+Step 20 
+
+<input class="" type="email" name="input_80_2" id="input_46_80_2" value="" aria-required="true" aria-invalid="false" maxlength="50">
+Choosen Name 
+
+Fill in First name from the google sheet
+
+
+Step 21
+
+<select name="input_32" id="input_46_32" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="19"><option value="" selected="selected" class="gf_placeholder">Please Choose</option><option value="International Student">International Student</option><option value="Resident Alien">Resident Alien</option><option value="US Citizen">US Citizen</option></select>
+
+Choose US Citizen from the drop down list
+
+Step 22
+
+<input name="input_237" id="input_46_237" type="text" value="" class="large" aria-required="true" aria-invalid="false" maxlength="10">
+
+Fill inZip Code from the google sheet
+
+
+Step 23
+
+<select name="input_239" id="input_46_239" class="large gfield_select" aria-required="true" aria-invalid="false"><option value=""></option><option value="Alabama">Alabama</option><option value="Alaska">Alaska</option><option value="American Samoa">American Samoa</option><option value="Arizona">Arizona</option><option value="Arkansas">Arkansas</option><option value="California">California</option><option value="Colorado">Colorado</option><option value="Connecticut">Connecticut</option><option value="Delaware">Delaware</option><option value="District of Columbia">District of Columbia</option><option value="FEDERATED STATES OF MICRONESIA">FEDERATED STATES OF MICRONESIA</option><option value="Florida">Florida</option><option value="Georgia">Georgia</option><option value="Guam, US Territory">Guam, US Territory</option><option value="Hawaii">Hawaii</option><option value="Idaho">Idaho</option><option value="Illinois">Illinois</option><option value="Indiana">Indiana</option><option value="Iowa">Iowa</option><option value="Kansas">Kansas</option><option value="Kentucky">Kentucky</option><option value="Louisiana">Louisiana</option><option value="Maine">Maine</option><option value="Marshall Islands">Marshall Islands</option><option value="Maryland">Maryland</option><option value="Massachusetts">Massachusetts</option><option value="Michigan">Michigan</option><option value="Minnesota">Minnesota</option><option value="Mississippi">Mississippi</option><option value="Missouri">Missouri</option><option value="Montana">Montana</option><option value="Nebraska">Nebraska</option><option value="Nevada">Nevada</option><option value="New Hampshire">New Hampshire</option><option value="New Jersey">New Jersey</option><option value="New Mexico">New Mexico</option><option value="New York">New York</option><option value="North Carolina">North Carolina</option><option value="North Dakota">North Dakota</option><option value="NORTHERN MARIANA ISLANDS">NORTHERN MARIANA ISLANDS</option><option value="Ohio">Ohio</option><option value="Oklahoma">Oklahoma</option><option value="Oregon">Oregon</option><option value="Pennsylvania">Pennsylvania</option><option value="Puerto Rico">Puerto Rico</option><option value="Rhode Island">Rhode Island</option><option value="South Carolina">South Carolina</option><option value="South Dakota">South Dakota</option><option value="Tennessee">Tennessee</option><option value="Texas">Texas</option><option value="U.S. MINOR OUTLYING ISLANDS">U.S. MINOR OUTLYING ISLANDS</option><option value="Utah">Utah</option><option value="Vermont">Vermont</option><option value="Virgin Islands">Virgin Islands</option><option value="Virginia">Virginia</option><option value="Washington">Washington</option><option value="West Virginia">West Virginia</option><option value="Wisconsin">Wisconsin</option><option value="Wyoming">Wyoming</option></select>
+
+Choose State from the google sheet 
+
+Step 24
+
+<input name="input_233" id="input_46_233" type="text" value="" class="large" aria-required="true" aria-invalid="false" maxlength="255" data-gtm-form-interact-field-id="14">
+
+Fill in address  from the google sheet
+
+
+Step 25
+
+<input name="input_235" id="input_46_235" type="text" value="" class="large" aria-required="true" aria-invalid="false" maxlength="25" data-gtm-form-interact-field-id="15">
+
+
+Fill in City from the google sheet
+
+
+Step 26 
+
+<select name="input_236" id="input_46_236" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="16"><option value="Afghanistan">Afghanistan</option><option value="Albania">Albania</option><option value="Algeria">Algeria</option><option value="American Samoa">American Samoa</option><option value="Andorra">Andorra</option><option value="Angola">Angola</option><option value="Anguilla">Anguilla</option><option value="Antarctica">Antarctica</option><option value="Antigua and Barbuda">Antigua and Barbuda</option><option value="Argentina">Argentina</option><option value="Armenia">Armenia</option><option value="Aruba">Aruba</option><option value="Australia">Australia</option><option value="Austria">Austria</option><option value="Azerbaijan">Azerbaijan</option><option value="Bahamas">Bahamas</option><option value="Bahrain">Bahrain</option><option value="Bangladesh">Bangladesh</option><option value="Barbados">Barbados</option><option value="Belarus">Belarus</option><option value="Belgium">Belgium</option><option value="Belize">Belize</option><option value="Benin">Benin</option><option value="Bermuda">Bermuda</option><option value="Bhutan">Bhutan</option><option value="Bolivia">Bolivia</option><option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option><option value="Botswana">Botswana</option><option value="Brazil">Brazil</option><option value="British Virgin Islands">British Virgin Islands</option><option value="Brunei">Brunei</option><option value="Bulgaria">Bulgaria</option><option value="Burkina Faso">Burkina Faso</option><option value="Burundi">Burundi</option><option value="Cambodia">Cambodia</option><option value="Cameroon">Cameroon</option><option value="Canada">Canada</option><option value="Cape Verde">Cape Verde</option><option value="Cayman Islands">Cayman Islands</option><option value="Central African Republic">Central African Republic</option><option value="Chad">Chad</option><option value="Chile">Chile</option><option value="China">China</option><option value="Colombia">Colombia</option><option value="Comoros">Comoros</option><option value="Congo (Brazzaville)">Congo (Brazzaville)</option><option value="Congo (Kinshasa)">Congo (Kinshasa)</option><option value="Cook Islands">Cook Islands</option><option value="Costa Rica">Costa Rica</option><option value="Croatia">Croatia</option><option value="Cuba">Cuba</option><option value="Curacao">Curacao</option><option value="Cyprus">Cyprus</option><option value="Czech Republic">Czech Republic</option><option value="Denmark">Denmark</option><option value="Djibouti">Djibouti</option><option value="Dominica">Dominica</option><option value="Dominican Republic">Dominican Republic</option><option value="East Timor (Timor-Leste)">East Timor (Timor-Leste)</option><option value="Ecuador">Ecuador</option><option value="Egypt">Egypt</option><option value="El Salvador">El Salvador</option><option value="Equatorial Guinea">Equatorial Guinea</option><option value="Eritrea">Eritrea</option><option value="Estonia">Estonia</option><option value="Ethiopia">Ethiopia</option><option value="Falkland Islands">Falkland Islands</option><option value="Faroe Islands">Faroe Islands</option><option value="Fiji">Fiji</option><option value="Finland">Finland</option><option value="France">France</option><option value="French Guiana">French Guiana</option><option value="French Polynesia">French Polynesia</option><option value="Gabon">Gabon</option><option value="Gambia">Gambia</option><option value="Georgia">Georgia</option><option value="Germany">Germany</option><option value="Ghana">Ghana</option><option value="Gibraltar">Gibraltar</option><option value="Greece">Greece</option><option value="Greenland">Greenland</option><option value="Grenada">Grenada</option><option value="Guam">Guam</option><option value="Guatemala">Guatemala</option><option value="Guinea">Guinea</option><option value="Guinea-Bissau">Guinea-Bissau</option><option value="Guyana">Guyana</option><option value="Haiti">Haiti</option><option value="Honduras">Honduras</option><option value="Hong Kong">Hong Kong</option><option value="Hungary">Hungary</option><option value="Iceland">Iceland</option><option value="India">India</option><option value="Indonesia">Indonesia</option><option value="Iran">Iran</option><option value="Iraq">Iraq</option><option value="Ireland">Ireland</option><option value="Israel">Israel</option><option value="Italy">Italy</option><option value="Ivory Coast">Ivory Coast</option><option value="Jamaica">Jamaica</option><option value="Japan">Japan</option><option value="Jordan">Jordan</option><option value="Kazakhstan">Kazakhstan</option><option value="Kenya">Kenya</option><option value="Kiribati">Kiribati</option><option value="Kosovo">Kosovo</option><option value="Kuwait">Kuwait</option><option value="Kyrgyzstan">Kyrgyzstan</option><option value="Laos">Laos</option><option value="Latvia">Latvia</option><option value="Lebanon">Lebanon</option><option value="Lesotho">Lesotho</option><option value="Liberia">Liberia</option><option value="Libya">Libya</option><option value="Liechtenstein">Liechtenstein</option><option value="Lithuania">Lithuania</option><option value="Luxembourg">Luxembourg</option><option value="Macao">Macao</option><option value="Macedonia">Macedonia</option><option value="Madagascar">Madagascar</option><option value="Malawi">Malawi</option><option value="Malaysia">Malaysia</option><option value="Maldives">Maldives</option><option value="Mali">Mali</option><option value="Malta">Malta</option><option value="Marshall Islands">Marshall Islands</option><option value="Mauritania">Mauritania</option><option value="Mauritius">Mauritius</option><option value="Mexico">Mexico</option><option value="Micronesia">Micronesia</option><option value="Moldova">Moldova</option><option value="Monaco">Monaco</option><option value="Mongolia">Mongolia</option><option value="Montenegro">Montenegro</option><option value="Montserrat">Montserrat</option><option value="Morocco">Morocco</option><option value="Mozambique">Mozambique</option><option value="Myanmar (Burma)">Myanmar (Burma)</option><option value="Namibia">Namibia</option><option value="Nauru">Nauru</option><option value="Nepal">Nepal</option><option value="Netherlands">Netherlands</option><option value="Netherlands Antilles">Netherlands Antilles</option><option value="New Caledonia">New Caledonia</option><option value="New Zealand">New Zealand</option><option value="Nicaragua">Nicaragua</option><option value="Niger">Niger</option><option value="Nigeria">Nigeria</option><option value="Niue">Niue</option><option value="Norfolk Island">Norfolk Island</option><option value="North Korea">North Korea</option><option value="Northern Mariana Islands">Northern Mariana Islands</option><option value="Norway">Norway</option><option value="Oman">Oman</option><option value="Pakistan">Pakistan</option><option value="Palau">Palau</option><option value="Palestine">Palestine</option><option value="Panama">Panama</option><option value="Papua New Guinea">Papua New Guinea</option><option value="Paraguay">Paraguay</option><option value="Peru">Peru</option><option value="Philippines">Philippines</option><option value="Pitcairn Islands">Pitcairn Islands</option><option value="Poland">Poland</option><option value="Portugal">Portugal</option><option value="Puerto Rico">Puerto Rico</option><option value="Qatar">Qatar</option><option value="Reunion">Reunion</option><option value="Romania">Romania</option><option value="Russia">Russia</option><option value="Rwanda">Rwanda</option><option value="Saint Barthelemy">Saint Barthelemy</option><option value="Saint Helena">Saint Helena</option><option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option><option value="Saint Lucia">Saint Lucia</option><option value="Saint Martin (French part)">Saint Martin (French part)</option><option value="Saint Pierre and Miquelon">Saint Pierre and Miquelon</option><option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option><option value="Samoa">Samoa</option><option value="San Marino">San Marino</option><option value="Sao Tome and Principe">Sao Tome and Principe</option><option value="Saudi Arabia">Saudi Arabia</option><option value="Senegal">Senegal</option><option value="Serbia">Serbia</option><option value="Seychelles">Seychelles</option><option value="Sierra Leone">Sierra Leone</option><option value="Singapore">Singapore</option><option value="Sint Maarten">Sint Maarten</option><option value="Slovakia">Slovakia</option><option value="Slovenia">Slovenia</option><option value="Solomon Islands">Solomon Islands</option><option value="Somalia">Somalia</option><option value="South Africa">South Africa</option><option value="South Georgia and the South Sandwich Islands">South Georgia and the South Sandwich Islands</option><option value="South Korea">South Korea</option><option value="South Sudan">South Sudan</option><option value="Spain">Spain</option><option value="Sri Lanka">Sri Lanka</option><option value="Sudan">Sudan</option><option value="Suriname">Suriname</option><option value="Swaziland">Swaziland</option><option value="Sweden">Sweden</option><option value="Switzerland">Switzerland</option><option value="Syria">Syria</option><option value="Taiwan">Taiwan</option><option value="Tajikistan">Tajikistan</option><option value="Tanzania">Tanzania</option><option value="Thailand">Thailand</option><option value="Togo">Togo</option><option value="Tokelau">Tokelau</option><option value="Tonga">Tonga</option><option value="Trinidad and Tobago">Trinidad and Tobago</option><option value="Tunisia">Tunisia</option><option value="Turkey">Turkey</option><option value="Turkmenistan">Turkmenistan</option><option value="Turks and Caicos Islands">Turks and Caicos Islands</option><option value="Tuvalu">Tuvalu</option><option value="Uganda">Uganda</option><option value="Ukraine">Ukraine</option><option value="United Arab Emirates">United Arab Emirates</option><option value="United Kingdom">United Kingdom</option><option value="United States" selected="selected">United States</option><option value="United States Minor Outlying Islands">United States Minor Outlying Islands</option><option value="Uruguay">Uruguay</option><option value="Uzbekistan">Uzbekistan</option><option value="Vanuatu">Vanuatu</option><option value="Vatican City">Vatican City</option><option value="Venezuela">Venezuela</option><option value="Vietnam">Vietnam</option><option value="Virgin Islands, British">Virgin Islands, British</option><option value="Virgin Islands, U.S.">Virgin Islands, U.S.</option><option value="Wallis and Futuna">Wallis and Futuna</option><option value="Western Sahara">Western Sahara</option><option value="Yemen">Yemen</option><option value="Zambia">Zambia</option><option value="Zimbabwe">Zimbabwe</option></select>
+
+Select United States from the dropdown list 
+
+
+Step 27 
+
+<div class="iti__selected-country-primary" bis_skin_checked="1"><div class="iti__flag iti__ke" bis_skin_checked="1"><span class="iti__a11y-text">Kenya +254</span></div><div class="iti__arrow" aria-hidden="true" bis_skin_checked="1"></div></div>
+
+Choose United States + 1 from the drop down list 
+
+
+Step 28 
+
+<input name="" id="input_46_17_raw" type="tel" value="" class="large iti__tel-input" placeholder="----------" aria-required="true" aria-invalid="false" autocomplete="off" data-intl-tel-input-id="0" style="padding-left: 47px;" data-gtm-form-interact-field-id="17">
+
+Fill in phone number from the google sheet
+
+
+
+Step 29 
+
+<input class="gfield-choice-input" name="input_361.1" type="checkbox" value="I agree" id="choice_46_361_1">
+
+Click on the checkbox to accept 
+
+Step 30 
+
+<input type="button" id="gform_next_button_46_133" class="gform_next_button gform-theme-button button" onclick="gform.submission.handleButtonClick(this);" data-submission-type="next" value="Next &gt;" data-conditional-logic="visible" style="">
+
+Click on the next button
+
+
+_____________________________________________________________________________________
+
+Stage 5 - Personal Information
+_____________________________________________________________________________________
+
+Step 31
+
+<select name="input_14" id="input_46_14" class="large gfield_select" aria-required="true" aria-invalid="false"><option value="" selected="selected" class="gf_placeholder">Please Choose Gender</option><option value="Male">Male</option><option value="Female">Female</option></select>
+
+Choose gender based on the google sheet data
+
+
+Step 32
+
+<select name="input_30" id="input_46_30" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="27"><option value="" selected="selected">Please Choose</option><option value="American Indian or Alaska Native">American Indian or Alaska Native</option><option value="Asian">Asian</option><option value="Black or African American">Black or African American</option><option value="Hispanic">Hispanic</option><option value="Native Hawaiian or Other Pacific Islander">Native Hawaiian or Other Pacific Islander</option><option value="White">White</option><option value="Two or more races">Two or more races</option><option value="Race and Ethnicity Unknown">Race and Ethnicity Unknown</option><option value="Not Specified">Not Specified</option><option value="Nonresident Alien">Nonresident Alien</option></select>
+
+Choose Ethnicity - White from the droplist 
+
+
+
+Step 33
+
+<select aria-describedby="field_46_15_dmessage" name="input_15[]" id="input_46_15_1" aria-required="true"><option value="">Month</option><option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option></select>
+
+Choose Birth Month from the google sheet 
+
+
+Step 34
+
+<select aria-describedby="field_46_15_dmessage" name="input_15[]" id="input_46_15_2" aria-required="true" data-gtm-form-interact-field-id="29"><option value="">Day</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select>
+
+Choose Date of birth from the google sheet 
+
+
+Step 35
+
+<select aria-describedby="field_46_15_dmessage" name="input_15[]" id="input_46_15_3" aria-required="true" data-gtm-form-interact-field-id="30"><option value="">Year</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">1999</option><option value="1998">1998</option><option value="1997">1997</option><option value="1996">1996</option><option value="1995">1995</option><option value="1994">1994</option><option value="1993">1993</option><option value="1992">1992</option><option value="1991">1991</option><option value="1990">1990</option><option value="1989">1989</option><option value="1988">1988</option><option value="1987">1987</option><option value="1986">1986</option><option value="1985">1985</option><option value="1984">1984</option><option value="1983">1983</option><option value="1982">1982</option><option value="1981">1981</option><option value="1980">1980</option><option value="1979">1979</option><option value="1978">1978</option><option value="1977">1977</option><option value="1976">1976</option><option value="1975">1975</option><option value="1974">1974</option><option value="1973">1973</option><option value="1972">1972</option><option value="1971">1971</option><option value="1970">1970</option><option value="1969">1969</option><option value="1968">1968</option><option value="1967">1967</option><option value="1966">1966</option><option value="1965">1965</option><option value="1964">1964</option><option value="1963">1963</option><option value="1962">1962</option><option value="1961">1961</option><option value="1960">1960</option><option value="1959">1959</option><option value="1958">1958</option><option value="1957">1957</option><option value="1956">1956</option><option value="1955">1955</option><option value="1954">1954</option><option value="1953">1953</option><option value="1952">1952</option><option value="1951">1951</option><option value="1950">1950</option><option value="1949">1949</option><option value="1948">1948</option><option value="1947">1947</option><option value="1946">1946</option><option value="1945">1945</option><option value="1944">1944</option><option value="1943">1943</option><option value="1942">1942</option><option value="1941">1941</option><option value="1940">1940</option><option value="1939">1939</option><option value="1938">1938</option><option value="1937">1937</option><option value="1936">1936</option><option value="1935">1935</option><option value="1934">1934</option><option value="1933">1933</option><option value="1932">1932</option><option value="1931">1931</option><option value="1930">1930</option><option value="1929">1929</option><option value="1928">1928</option><option value="1927">1927</option><option value="1926">1926</option><option value="1925">1925</option><option value="1924">1924</option><option value="1923">1923</option><option value="1922">1922</option><option value="1921">1921</option><option value="1920">1920</option></select>
+
+Choose Year from birth from the google sheet
+
+
+Step 36 
+
+<input name="input_25" id="input_46_25" type="text" value="" class="large" aria-required="true" aria-invalid="false">
+
+Fill in SSN from the google sheet data 
+
+
+Step 37
+
+<select name="input_29" id="input_46_29" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="31"><option value="" selected="selected" class="gf_placeholder">Please Choose</option><option value="Yes">Yes</option><option value="No">No</option></select>
+
+
+Choose No from the dropdown list 
+
+
+
+Step 38 - Employment Status
+
+<label for="choice_46_369_0" id="label_46_369_0" class="gform-field-label gform-field-label--type-inline">Not Employed</label>
+
+Click on the Not Employed radio button 
+
+
+Step 40 - Are you affiliated with US military?
+
+<input class="gfield-choice-input" name="input_202" type="radio" value="No affiliation." id="choice_46_202_0" onchange="gformToggleRadioOther( this )" data-gtm-form-interact-field-id="33">
+
+
+Click on the  No affiliation radio button 
+
+
+
+<input type="button" id="gform_next_button_46_169" class="gform_next_button gform-theme-button button" onclick="gform.submission.handleButtonClick(this);" data-submission-type="next" value="Next &gt;">
+
+Click on the next button 
+
+
+Highest Level of Education Completed*
+
+<select name="input_38" id="input_46_38" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="35"><option value="" selected="selected" class="gf_placeholder">Please Choose</option><option value="High School / GED / Home School">High School / GED / Home School</option><option value="College - Associate's Degree">College - Associate's Degree</option><option value="College - Bachelor's Degree">College - Bachelor's Degree</option><option value="Master's Degree">Master's Degree</option><option value="PHD">PHD</option></select>
+
+Choose High School/ GED / Home School
+
+
+
+Have you graduated high school within the last year?
+
+<select name="input_356" id="input_46_356" class="large gfield_select" aria-invalid="false" data-gtm-form-interact-field-id="36"><option value="" selected="selected" class="gf_placeholder">Please choose</option><option value="Yes">Yes</option><option value="No">No</option></select>
+
+Choose No
+
+
+
+Do you plan on transferring in credits?*
+
+<select name="input_26" id="input_46_26" class="large gfield_select" aria-required="true" aria-invalid="false" data-gtm-form-interact-field-id="37"><option value="" selected="selected" class="gf_placeholder">Please Choose</option><option value="Yes">Yes</option><option value="No">No</option></select>
+
+Choose No
+
+
+<input type="button" id="gform_next_button_46_134" class="gform_next_button gform-theme-button button" onclick="gform.submission.handleButtonClick(this);" data-submission-type="next" value="Next &gt;">
+
+Click Next Button 
+
+
+
+Confirmation and Disclosures
+
+<div id="gw_terms_175" class="term-popup2 large gptos_terms_container gwtos_terms_container" tabindex="0" bis_skin_checked="1"><div class="gptos_the_terms" bis_skin_checked="1"><h4>Transfer Credit Request Notice and Acknowledgement</h4>
+<p>I agree in order to have credits for previous courses considered for transfer to Post University, I must submit all required transcripts and documentation as stated within the Transfer of Credit policy stated in the catalog. The catalog can be found at&nbsp;<a href="https://post.edu/student-services/academic-affairs/university-catalog/" target="_blank" rel="noopener">University Catalog</a></p>
+<h4>FA Advisor Notice</h4>
+<p>I agree to consult with a Financial Aid Advisor to discuss funding options for which I may qualify and submit all required documentation. I understand that I am required to complete my financial arrangements prior to registration.  I understand I am financially responsible for all tuition and fees charged by the University for my courses, regardless of whether I receive financial aid.</p>
+<h4>University Catalog</h4>
+<p>I agree to the policies and procedures as set forth in the <a href="https://post.edu/student-services/academic-affairs/university-catalog/" target="_blank" rel="noopener">University Catalog</a></p>
+<h4>Student Handbook</h4>
+<p>I agree to the policies and procedures as set forth in the <a href="https://post.edu/student-services/student-affairs/student-handbook/" target="_blank" rel="noopener">Student Handbook</a>.</p>
+<h4>Electronic Course Agreement</h4>
+<p>I agree to use the electronic course materials provided or order my books once I receive my login and password through the Online Book Portal.</p>
+<h4>Computer Literacy Agreement</h4>
+<p>I agree to take responsibility for my computer literacy and have reliable internet/computer access by the first day of class. Microsoft Office 365 is provided through the student’s email account with additional software available at a discounted rate through the University’s Software Hub by clicking&nbsp;<a href="https://post.onthehub.com/WebStore/ProductsByMajorVersionList.aspx" target="_blank" rel="noopener">HERE</a>.</p>
+<h4>Academic Integrity Agreement</h4>
+<p>I agree to maintain academic integrity by completing and submitting my own coursework and adhering to the Academic Integrity policies as stated in the <a href="https://post.edu/student-services/academic-affairs/university-catalog/" target="_blank" rel="noopener">University Catalog</a>.</p>
+<h4>Code of Conduct and Civility Code</h4>
+<p>I agree to the Post University <a href="https://post.edu/student-services/student-affairs/code-of-conduct/" target="_blank" rel="noopener">Code of Conduct Policy</a> and the Post University Civility Code as stated in the <a href="https://post.edu/student-services/student-affairs/student-handbook/" target="_blank" rel="noopener">Student Handbook</a>.</p>
+<h4>California Student Tuition Recovery Fund (Applies to California Residents Only)</h4>
+<p>I confirm that I have read and understand the following information regarding the Student Tuition Recovery Fund (STRF). The state of California established the STRF to relieve or mitigate economic loss suffered by a student in a qualifying institution, who is or was a California resident when enrolled. When required by the state of California, California residents must pay the state-imposed STRF fee, or it must be paid on your behalf, if you are a student in an educational program. You are not eligible for protection from the STRF and you are not required to pay the STRF assessment, if you are not a California resident.  Please refer to the <a href="https://post.edu/student-services/academic-affairs/university-catalog/" target="_blank" rel="noopener">University Catalog</a> for additional information. </p>
+<h4>Social Security Number/ Taxpayer Identification Number Confirmation</h4>
+<p>A Taxpayer Identification Number (TIN) is a number used by the Internal Revenue Service (IRS) in the administration of tax laws. For most students, this number will be their Social Security Number (SSN). Or, if you are not eligible to obtain an SSN, please provide your IRS issued Individual Taxpayer Identification Number (ITIN).</p>
+<p>The law requires individuals to furnish a TIN to the University so that the TIN may be included on information returns filed by the University to the IRS and to furnish a statement to you. An example of a return the University may be required to file includes Form 1098-T, which is used to report payments for qualified tuition and related expenses. The information provided on Form 1098-T will help to determine whether you, or the person who can claim you as a dependent, may be eligible for deductions or tax credits to reduce federal income tax. Any individual who is required but fails to furnish a correct TIN may incur a penalty of $50.00 under IRS Internal Revenue Code 6723.</p>
+<h4>Notice to International Students </h4>
+<p>Post University programs are designed for careers and credentials within the United States.  Post has not made a determination as to whether its programs qualify graduates for private or public employment in any other country, or whether its programs meet the requirements for credentials or licenses in any other country.  International students are responsible for determining if a Post program will assist them in achieving their educational or professional goals.</p>
+<h4>Personal Email Addresses</h4>
+<p>Post-issued email addresses which are provided to students are intended to be the primary email address used to communicate with Post faculty, staff and administrators. Once a student enrolls at Post and is issued a Post email address, the University may require the student to use Post-issued email addresses in their communication with the University. Post is not required to use an alternate email address to communicate with a student, but may do so as provided below.</p>
+<p>By providing your non-Post University email address to Post University at any time (including during admission, enrollment, or thereafter), you confirm that the email address belongs exclusively to you and that messages sent from this address are communications directly from you. You authorize Post University to send and receive communications, including those containing FERPA-protected or other confidential information, through this non-Post email address.</p>
+<p>You acknowledge that the University cannot guarantee the security or confidentiality of information sent to or from non-University email systems and agree to assume all risks associated with using a personal email account for these communications. You may revoke this authorization in writing at any time by contacting the registrar at Post at <a href="mailto:PostRegistrarOffice@post.edu">PostRegistrarOffice@post.edu</a>, after which the University will limit communication of confidential information to your Post University email address or another authorized method.</p>
+<h4>Change of Address</h4>
+<p>Students must contact the Registrar’s office to update their address in the event that the student’s address changes.</p>
+<h4>Incarcerated Persons</h4>
+<p>Individuals who are incarcerated are required to disclose their status as incarcerated to their Financial Aid Advisor.</p>
+<h4>Consumer Information</h4>
+<p>The following are links to consumer information and disclosures. For additional information please contact the Regulatory Compliance Department at <a href="mailto:complianceconcerns@post.edu" target="_blank">complianceconcerns@post.edu</a>.</p>
+<p><a href="https://post.edu/consumer-information/ " target="_blank">https://post.edu/consumer-information/ </a></p>
+<p>This information is provided pursuant to U.S. Department of Education regulations.</p>
+<h4>Notice of Right to Request Athletics Program Information</h4>
+<p>A report on athletic program participation rates and financial support data is available at this <a href="https://post.edu/wp-content/uploads/dlm_uploads/2025/07/23-24-EADA.pdf" target="_blank">link</a>. This report includes information required by 34 CFR § 668.47 related to the University’s athletic program.</p>
+<p>A printed copy of the report is also available upon request at the Campus Athletics office or to <a href="mailto:complianceconcerns@post.edu" target="_blank">complianceconcerns@post.edu</a>.</p>
+<h4>Drug and Alcohol Abuse Prevention Program Notification</h4>
+<p>Post University’s Drug and Alcohol Prevention Program is designed for the safety of all students, faculty, and staff, and is in accordance with all federal and state laws. The program includes applicable standards of conduct, relevant policies and legal standards, a description of health risks associated with alcohol and drug use, and a description of treatment options.</p>
+<p>This programming information is posted <a href="https://post.edu/wp-content/uploads/2024/07/Drugs-Alcohol-Program-2024-7-5-2024-2.pdf" target="_blank">here</a> on our website.  A printed copy of the report is available upon request at the Campus Security office or by email request to <a href="mailto:complianceconcerns@post.edu" target="_blank">complianceconcerns@post.edu</a>.</p>
+<h4>Clery Act Notification</h4>
+<p>Pursuant to the Jeanne Clery Act (Clery Act), Post University publishes an Annual Security and Fire Safety Report describing campus security policies and procedures.  The report includes three years of selected crime statistics, crimes that might pose a threat to the community, basic rights that must be accorded to victims of sexual assault, relationship violence and stalking, and the University’s policy regarding alcoholic beverages and substance abuse. The report also contains information on University fire safety procedures and statistics.</p>
+<p>This report is available and posted on the University website <a href="https://post.edu/student-services/campus-safety/security-report" target="_blank">HERE:</a></p>
+<p>A printed copy of the report is also available upon request at the Campus Security office or to <a href="mailto:complianceconcerns@post.edu" target="_blank">complianceconcerns@post.edu</a>.</p>
+<h4>Consent to Electronic Communications</h4>
+<p>You consent to receive disclosures from us electronically through the Post website, portal or email. By consenting to the electronic delivery of disclosures, you agree that we may provide electronically any and all communications concerning your application for admission, financial aid eligibility and documentation, our privacy policy, the status and history of your enrollment as a student and any further disclosures required by federal or state law (the “Disclosures”).  By submitting your personal information to Post, you further consent to our <a href="https://post.edu/privacy-policy/" target="_blank">Privacy Policy</a> and <a href="https://post.edu/terms/" target="_blank">Terms and Conditions</a>.</p>
+<p>The Disclosures may include disclosures pursuant to: (1) the federal Equal Credit Opportunity Act and Regulation B; (2) the federal Fair Credit Reporting Act; (3) the federal Truth in Lending Act and Regulation Z; (4) the federal Electronic Funds Transfer Act and Regulation E; (5) the federal Gramm-Leach-Bliley Act; (6) the Family Educational Rights and Privacy Act (FERPA); and (7) any other applicable federal, state or local law or regulation. Your consent to receive electronic communications applies to all electronic documentation to or from Post University.
+</p>
+<p>Prior to submission of your application and the execution of any agreements, you may withdraw your consent to the receipt of electronic disclosures described in this Consent to Electronic Communications policy by exiting this website. To withdraw your consent after this time, send an email stating that you withdraw your consent to receipt of electronic disclosures to <a href="mailto:info@post.edu" target="_blank">info@post.edu</a>. Include your name, address, and student identification number in any such request.<br>
+Bottom of Form</p>
+<h4>Discretion in Admissions Decisions</h4>
+<p>Post University reserves the right, in its sole judgment, to decline to offer, or to rescind an offer of admission or enrollment to any program at any time prior to the start of the student’s attendance if the University determines that:</p>
+<p>(1) Information provided in the application or related documents was inaccurate, incomplete, misleading, or falsified.</p>
+<p>(2) Information is known at the time of application which, in the University’s sole judgment, supports a determination that admission of the applicant does not align with the University’s commitment to provide students with a safe environment based on the applicant’s prior misconduct or disciplinary history, or new information emerges that, had it been known at the time of admission, may have affected the admission decision.</p>
+<p>(3) The student fails to satisfy all conditions of admission, including but not limited to submission of official transcripts, proof of graduation, required test scores, or other documentation by stated deadlines.</p>
+<p>(4) The student engages in conduct or displays behavior during interactions with University staff and faculty that, in the University’s judgment, is inconsistent with its academic, professional, or behavioral standards.</p>
+<p>Due to the confidential nature of some of the items required for admission, Post University reserves the right to decline to admit any applicant without stating a reason.</p>
+<p>Notifications of declination of admission will be communicated by the Dean of Students or Senior Vice President.</p>
+<h4>Consent to Verification of Identity</h4>
+<p>By submitting this application, you consent to Post viewing, analyzing, recording, taking one or more screen shots, and storing information and data used to verify your identity for the purpose of complying with legal, regulatory, and accreditation requirements. This may include government issued photo identification, photographs, and other identifying data used for identity verification. This information may be stored in your student records in accordance with Post’s record retention policy and applicable regulations, and may be shared with authorized University personnel or contracted third-party service providers for the sole purpose of identity verification and compliance with applicable laws. Your information will be handled in accordance with the Family Educational Rights and Privacy Act (FERPA), applicable privacy laws, and University policy.</p>
+<h4>Transferability of Post University Credit to Another Institution of Higher Education </h4>
+<p>I understand that the transferability of credits earned at Post University, or any other university, is at the discretion of the receiving educational institution. Therefore, students considering transferring to any institution should not assume that the receiving institution will accept credits earned in any program of study at Post University. Similarly, the ability of a degree, certificate, or other academic credential earned at Post University to satisfy another institution's admission requirements is at the receiving institution's discretion. Accreditation does not guarantee that credentials or credits earned at Post University, or any other university, will be accepted or transferred to another institution. To reduce the risk of having to repeat coursework, students should contact the receiving institution in advance to evaluate and determine the transferability of credits.</p>
+<h4>Website Terms and Conditions</h4>
+<p>I agree to the website Terms and Conditions at this link: <a href="https://post.edu/terms/." target="_blank">https://post.edu/terms/</a>.</p>
+<h4>AI Virtual Assistants Terms and Conditions</h4>
+<p>If I use a Post University intelligent software application that uses artificial intelligence or other similar technology to interact with users (AI Virtual Assistants), I agree to the <a href="https://post.edu/terms/#ai-terms" target="_blank" rel="noopener">AI Virtual Assistant Terms and Conditions</a>.</p>
+<h4>Privacy Policy</h4>
+<p>I acknowledge the Privacy Policy at this link <a href="https://post.edu/privacy-policy/" target="_blank">https://post.edu/privacy-policy/</a></p>
+</div></div>
+
+
+Scroll to the bottom of the document to activate the check box 
+
+<input class="gfield-choice-input" name="input_175.1" type="checkbox" value="I Agree to the Notices and Disclosures" id="choice_46_175_1" disabled="" aria-describedby="gfield_description_46_175">
+
+Click on the check box 
+
+
+
+<div id="gw_terms_276" class="term-popup5 large gptos_terms_container gwtos_terms_container" tabindex="0" bis_skin_checked="1"><div class="gptos_the_terms" bis_skin_checked="1"><h4>Attestation of High School Graduation or a Recognized Equivalent (Applies to the Bachelor Accelerated Degree Programs, Associate’s Degrees and Undergraduate Certificates Only)</h4>
+<p>Applicants seeking to apply for admissions to an Accelerated Degree Program online undergraduate program must have a high school diploma or meet one of the following requirements:</p>
+<ul>
+<li>Possess a General Education Development (GED) certificate or state-specific equivalent diploma.</li>
+<li>Possess a Home Study certificate or transcript from a Home Study program that is equivalent to high school level and recognized by the applicant’s home state, and they must be beyond the age of compulsory attendance in that state.</li>
+</ul>
+<p>As a condition of enrollment to Post University, students are required to attest to high school graduation or a recognized equivalent. Acceptable forms of attestation may include your self-certification of high school graduation on the FAFSA, or any documentation acceptable to the US Department of Education.</p>
+<p>Post University has opted to accept an attestation as proof of graduation. In addition to the attestation, Post University may request any proof of graduation acceptable to the U. S. Department of Education to support the attestation, and will evaluate the students that are not able to provide such documentation. Post University relies on the students’ attestation of high school graduation and does not mandate additional documentation for students, unless required by the U.S. Department of Education. However, when required, any student who does not provide proof of graduation or a recognized equivalent will be withdrawn from the University. Students who are provisionally accepted will not receive financial aid disbursements until their proof of graduation or a recognized equivalent has been received.</p>
+<p>If at any time the attestation is found to be false, or if upon request by Post University, proof of graduation is either not provided, or is determined by Post to be an unacceptable form of high school diploma or a recognized equivalent, the student will be subject to immediate dismissal.  Any Title IV, state, or institutional financial aid disbursed on the student’s behalf will be returned to the appropriate source and the student will be responsible for repayment of all monies paid.</p>
+</div></div>
+
+Scroll to the bottom of the document to activate the check box 
+
+
+<input class="gfield-choice-input gf-default-disabled" name="input_276.1" type="checkbox" value="I Agree to the Notices and Disclosures" id="choice_46_276_1" aria-describedby="gfield_description_46_276">
+
+Click on the checkbox 
+
+
+ <canvas id="input_46_68" width="300" height="180" style="border-style: dashed; border-width: 2px; border-color: rgb(221, 221, 221); background-color: rgb(255, 255, 255); cursor: url(&quot;https://apply.post.edu/wp-content/plugins/gravityformssignature/assets/img/pen.cur&quot;), pointer; touch-action: none; user-select: none;"></canvas>
+ 
+ Draw a signature based on the applicants first name and last name eg James Morgan - JM
+ 
+ 
+ 
+ <input type="submit" id="gform_submit_button_46" class="gform_button button" onclick="gform.submission.handleButtonClick(this);" data-submission-type="submit" value="Submit">
+ 
+ Click on the submit button 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
