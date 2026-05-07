@@ -2,16 +2,16 @@
 # Edit the values below and save this file, then run: python apply_post_playwright.py
 
 # Sheet name (worksheet tab name in your Google Sheet)
-SHEET_NAME=Bot - Post
+SHEET_NAME=Sheet1
 
 # Starting row number
-START_ROW=44
+START_ROW=60
 
 # Ending row number  
-END_ROW=50
+END_ROW=60
 
 # Google Sheet ID (from URL: https://docs.google.com/spreadsheets/d/{SHEET_ID}/...)
-SHEET_ID=1ghSYrNli8OjQlSjrIxc_CzBlYfR64BjspUBTKxot360
+SHEET_ID=1W7T5af2xSmjermXCDccBB2oPl0Fv0ByA3_XJhB3gZII
 
 # AdsPower API Key
 ADSPOWER_API_KEY=a00d28ee7aace9dba5d28af41bac627a
@@ -20,7 +20,7 @@ ADSPOWER_API_KEY=a00d28ee7aace9dba5d28af41bac627a
 ADSPOWER_API_URL=http://127.0.0.1:50325
 
 # Proxy Configuration
-PROXY_ENABLED=false
+PROXY_ENABLED=true
 PROXY_ROTATION_URL=
 
 # AdsPower Profile ID (optional - if set, will use this profile for all applications)
@@ -58,7 +58,7 @@ DEGREE_MODE=random
 
 # Optional comma-separated course whitelist selected in GUI
 # Example: Data Science,Psychology,Sport Management
-SELECTED_PROGRAMS=Accounting,Biology,Business Administration,Business Intelligence and Analytics,Child Studies,Communication and Media Studies,Computer Information Systems,Computer Science,Criminal Justice,Data Science,Early Childhood Education,Entrepreneurship,Finance,Gaming and Esports Management,Human Resource Management,Human Services,Legal Studies,Management,Marketing,Psychology,Sport Management
+SELECTED_PROGRAMS=Child Studies,Early Childhood Education,Psychology
 
 # Google Sheets connect behavior (fail-fast to avoid long startup stalls)
 SHEETS_CONNECT_RETRIES=3

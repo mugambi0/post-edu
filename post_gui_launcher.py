@@ -7,6 +7,7 @@ No external GUI dependencies required.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -32,6 +33,7 @@ PROJECT_DIR = Path(__file__).parent
 CONFIG_FILE = PROJECT_DIR / "config_post.txt"
 BOT_SCRIPT = PROJECT_DIR / "apply_post_playwright.py"
 SERVICE_ACCOUNT_FILE = PROJECT_DIR / "sele2025-94518f19ee42.json"
+SAVED_SHEETS_FILE = PROJECT_DIR / "saved_sheets.json"
 
 BG = "#0f1116"
 CARD = "#171b24"
@@ -195,6 +197,11 @@ class PostLauncherGUI:
         self.is_running = False
         self.is_testing = False
 
+        self.selected_sheet_id: str | None = None
+        self.selected_sheet_name: str | None = None
+        self.saved_sheets: list[dict[str, str]] = []
+        self.sheet_selection_var = tk.StringVar(value="")
+
         self.start_row_var = tk.StringVar(value="33")
         self.end_row_var = tk.StringVar(value="33")
         self.profile_var = tk.StringVar(value="Random from pool")
@@ -284,6 +291,7 @@ class PostLauncherGUI:
 
         self.root.bind_all("<MouseWheel>", _on_mousewheel)
 
+        self._build_step_sheet_selection(body)
         self._build_step_rows(body)
         self._build_step_profile(body)
         self._build_step_runtime(body)
@@ -291,8 +299,70 @@ class PostLauncherGUI:
         self._build_actions(body)
         self._build_logs(body)
 
+    def _build_step_sheet_selection(self, parent: tk.Widget) -> None:
+        frame = self._card(parent, "Step 1: Select Google Sheet", "Choose the saved Google Sheet containing FAFSA data.")
+
+        self.sheets_list_frame = tk.Frame(
+            frame,
+            bg="#0f141d",
+            highlightthickness=1,
+            highlightbackground="#293042",
+        )
+        self.sheets_list_frame.pack(fill="x", padx=12, pady=(0, 10))
+
+        self.sheets_list_inner = tk.Frame(self.sheets_list_frame, bg="#0f141d")
+        self.sheets_list_inner.pack(fill="x", padx=8, pady=8)
+
+        btn_row = tk.Frame(frame, bg=CARD)
+        btn_row.pack(fill="x", padx=12, pady=(0, 10))
+
+        tk.Button(
+            btn_row,
+            text="Select Sheet",
+            bg=ACCENT,
+            fg="white",
+            activebackground="#3d77dd",
+            relief="flat",
+            padx=14,
+            pady=7,
+            command=self.on_sheet_select,
+        ).pack(side="left")
+
+        tk.Button(
+            btn_row,
+            text="Add New Sheet",
+            bg=SUCCESS,
+            fg="white",
+            activebackground="#2fab72",
+            relief="flat",
+            padx=14,
+            pady=7,
+            command=self.add_new_sheet,
+        ).pack(side="left", padx=(8, 0))
+
+        tk.Button(
+            btn_row,
+            text="Remove Selected",
+            bg=DANGER,
+            fg="white",
+            activebackground="#bc4441",
+            relief="flat",
+            padx=14,
+            pady=7,
+            command=self.remove_selected_sheet,
+        ).pack(side="left", padx=(8, 0))
+
+        self.selected_sheet_label = tk.Label(
+            frame,
+            text="No sheet selected",
+            bg=CARD,
+            fg=MUTED,
+            font=("Segoe UI", 10, "italic"),
+        )
+        self.selected_sheet_label.pack(anchor="w", padx=12, pady=(0, 12))
+
     def _build_step_rows(self, parent: tk.Widget) -> None:
-        frame = self._card(parent, "Step 1: Row Range", "Select the spreadsheet rows to process.")
+        frame = self._card(parent, "Step 2: Row Range", "Select the spreadsheet rows to process.")
 
         row = tk.Frame(frame, bg=CARD)
         row.pack(fill="x", padx=12, pady=(0, 12))
@@ -307,7 +377,7 @@ class PostLauncherGUI:
         ttk.Button(row, text="Open config_post.txt", command=self.open_config).pack(side="left", padx=(8, 0))
 
     def _build_step_profile(self, parent: tk.Widget) -> None:
-        frame = self._card(parent, "Step 2: AdsPower Profile", "Choose a fixed profile or random from profile pool.")
+        frame = self._card(parent, "Step 3: AdsPower Profile", "Choose a fixed profile or random from profile pool.")
 
         row = tk.Frame(frame, bg=CARD)
         row.pack(fill="x", padx=12, pady=(0, 12))
@@ -324,7 +394,7 @@ class PostLauncherGUI:
         ).pack(side="left", padx=(14, 0))
 
     def _build_step_runtime(self, parent: tk.Widget) -> None:
-        frame = self._card(parent, "Step 3: Runtime Options", "These toggles are saved into config_post.txt before launch.")
+        frame = self._card(parent, "Step 4: Runtime Options", "These toggles are saved into config_post.txt before launch.")
 
         row = tk.Frame(frame, bg=CARD)
         row.pack(fill="x", padx=12, pady=(0, 12))
@@ -340,7 +410,7 @@ class PostLauncherGUI:
     def _build_step_programs(self, parent: tk.Widget) -> None:
         frame = self._card(
             parent,
-            "Step 4: Degree + Course Selection",
+            "Step 5: Degree + Course Selection",
             "Choose degree type and program list, or keep random behavior.",
         )
 
@@ -397,7 +467,7 @@ class PostLauncherGUI:
         ttk.Button(control_col, text="Select Random 5", command=self._select_random_five).pack(fill="x", pady=(6, 0))
 
     def _build_actions(self, parent: tk.Widget) -> None:
-        frame = self._card(parent, "Step 5: Launch", "Start and monitor the bot from this window.")
+        frame = self._card(parent, "Step 6: Launch", "Start and monitor the bot from this window.")
 
         row = tk.Frame(frame, bg=CARD)
         row.pack(fill="x", padx=12, pady=(0, 12))
@@ -464,6 +534,33 @@ class PostLauncherGUI:
 
     def _load_config_to_ui(self) -> None:
         cfg = read_config()
+
+        self.refresh_sheet_list_ui(preserve_selection=False)
+        cfg_sheet_id = cfg.get("SHEET_ID", "").strip()
+        cfg_sheet_name = cfg.get("SHEET_NAME", "").strip()
+
+        if cfg_sheet_id:
+            matching_index = next(
+                (idx for idx, sheet in enumerate(self.saved_sheets) if sheet.get("id", "").strip() == cfg_sheet_id),
+                None,
+            )
+            if matching_index is not None:
+                self.sheet_selection_var.set(str(matching_index))
+                self.selected_sheet_id = cfg_sheet_id
+                self.selected_sheet_name = self.saved_sheets[matching_index].get("name", cfg_sheet_name)
+                self.selected_sheet_label.configure(
+                    text=f"Selected: {self.selected_sheet_name}",
+                    fg=SUCCESS,
+                    font=("Segoe UI", 10, "bold"),
+                )
+            else:
+                self.selected_sheet_id = cfg_sheet_id
+                self.selected_sheet_name = cfg_sheet_name or "Configured sheet"
+                self.selected_sheet_label.configure(
+                    text=f"Configured in config: {self.selected_sheet_name}",
+                    fg=MUTED,
+                    font=("Segoe UI", 10, "italic"),
+                )
 
         self.start_row_var.set(cfg.get("START_ROW", "33"))
         self.end_row_var.set(cfg.get("END_ROW", "33"))
@@ -560,6 +657,9 @@ class PostLauncherGUI:
             subprocess.run(["xdg-open", str(CONFIG_FILE)], check=False)
 
     def _persist_runtime_config(self, start_row: int, end_row: int) -> None:
+        if self.selected_sheet_id:
+            write_config_value("SHEET_ID", self.selected_sheet_id)
+
         write_config_value("START_ROW", str(start_row))
         write_config_value("END_ROW", str(end_row))
         write_config_value("STEALTH_ENABLED", "true" if self.stealth_var.get() else "false")
@@ -590,6 +690,10 @@ class PostLauncherGUI:
         if not rows:
             return
         start_row, end_row = rows
+
+        if not (self.selected_sheet_id or read_config().get("SHEET_ID", "").strip()):
+            messagebox.showerror("Sheet Required", "Select a Google Sheet in Step 1 before launching the bot.")
+            return
 
         selected_programs = self._get_selected_programs()
         if not self.course_random_var.get() and not selected_programs:
@@ -754,6 +858,250 @@ class PostLauncherGUI:
 
     def clear_logs(self) -> None:
         self.log_box.delete("1.0", "end")
+
+    def _extract_sheet_id(self, value: str) -> str:
+        value = value.strip()
+        if not value:
+            return ""
+        if "/spreadsheets/d/" in value:
+            match = re.search(r"/spreadsheets/d/([a-zA-Z0-9_-]+)", value)
+            if match:
+                return match.group(1)
+        if "/d/" in value:
+            return value.split("/d/", 1)[1].split("/", 1)[0].strip()
+        return value
+
+    def load_saved_sheets(self) -> list[dict[str, str]]:
+        try:
+            raw = json.loads(SAVED_SHEETS_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                return [{"name": str(name), "id": str(sheet_id)} for name, sheet_id in raw.items()]
+            if isinstance(raw, list):
+                out: list[dict[str, str]] = []
+                for item in raw:
+                    if not isinstance(item, dict):
+                        continue
+                    name = str(item.get("name", "")).strip()
+                    sheet_id = str(item.get("id", "")).strip()
+                    if name and sheet_id:
+                        out.append({"name": name, "id": sheet_id})
+                return out
+        except FileNotFoundError:
+            return []
+        except Exception:
+            return []
+        return []
+
+    def save_sheets(self, sheets: list[dict[str, str]]) -> None:
+        data = {sheet["name"]: sheet["id"] for sheet in sheets}
+        SAVED_SHEETS_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    def refresh_sheet_list_ui(self, preserve_selection: bool = True) -> None:
+        previous_selection = self.sheet_selection_var.get() if preserve_selection else ""
+        self.saved_sheets = self.load_saved_sheets()
+
+        for widget in self.sheets_list_inner.winfo_children():
+            widget.destroy()
+
+        for idx, sheet in enumerate(self.saved_sheets):
+            sheet_name = sheet.get("name", "Unnamed")
+            sheet_id = sheet.get("id", "")
+            display_text = f"{idx + 1}. {sheet_name} ({sheet_id[:8]}...)"
+            radio = tk.Radiobutton(
+                self.sheets_list_inner,
+                text=display_text,
+                variable=self.sheet_selection_var,
+                value=str(idx),
+                bg="#0f141d",
+                fg=TEXT,
+                activebackground="#0f141d",
+                activeforeground=TEXT,
+                selectcolor="#0f141d",
+                anchor="w",
+                font=("Segoe UI", 11),
+            )
+            radio.pack(anchor="w", pady=4, padx=4)
+
+        if not self.saved_sheets:
+            tk.Label(
+                self.sheets_list_inner,
+                text="No saved sheets yet. Click Add New Sheet.",
+                bg="#0f141d",
+                fg=MUTED,
+                font=("Segoe UI", 10, "italic"),
+            ).pack(anchor="w", pady=4, padx=4)
+            self.sheet_selection_var.set("")
+            self.selected_sheet_id = None
+            self.selected_sheet_name = None
+            self.selected_sheet_label.configure(
+                text="No sheet selected",
+                fg=MUTED,
+                font=("Segoe UI", 10, "italic"),
+            )
+            return
+
+        if previous_selection and previous_selection.isdigit():
+            prev_idx = int(previous_selection)
+            if 0 <= prev_idx < len(self.saved_sheets):
+                self.sheet_selection_var.set(previous_selection)
+                return
+        self.sheet_selection_var.set("")
+
+    def remove_selected_sheet(self) -> None:
+        selected_idx = self.sheet_selection_var.get()
+        if not selected_idx or not selected_idx.isdigit():
+            messagebox.showwarning("No Selection", "Select a sheet to remove.")
+            return
+
+        idx = int(selected_idx)
+        if idx < 0 or idx >= len(self.saved_sheets):
+            messagebox.showwarning("Invalid Selection", "Please select a valid sheet.")
+            return
+
+        sheet = self.saved_sheets[idx]
+        if not messagebox.askyesno(
+            "Remove Sheet",
+            f"Remove '{sheet['name']}' from saved sheets?\n\nThis only removes it from this launcher list.",
+        ):
+            return
+
+        updated = [s for i, s in enumerate(self.saved_sheets) if i != idx]
+        self.save_sheets(updated)
+
+        if self.selected_sheet_id == sheet.get("id"):
+            self.selected_sheet_id = None
+            self.selected_sheet_name = None
+            self.selected_sheet_label.configure(
+                text="No sheet selected",
+                fg=MUTED,
+                font=("Segoe UI", 10, "italic"),
+            )
+
+        self.refresh_sheet_list_ui(preserve_selection=False)
+        self.status_var.set(f"Removed sheet: {sheet['name']}")
+
+    def on_sheet_select(self) -> None:
+        selected_idx = self.sheet_selection_var.get()
+        if not selected_idx or not selected_idx.isdigit():
+            messagebox.showwarning("No Selection", "Please select a sheet from the list.")
+            return
+
+        idx = int(selected_idx)
+        if idx < 0 or idx >= len(self.saved_sheets):
+            messagebox.showwarning("Invalid Selection", "Please select a valid sheet from the list.")
+            self.refresh_sheet_list_ui(preserve_selection=False)
+            return
+
+        sheet = self.saved_sheets[idx]
+        self.selected_sheet_id = sheet["id"]
+        self.selected_sheet_name = sheet["name"]
+
+        write_config_value("SHEET_ID", self.selected_sheet_id)
+
+        # SHEET_NAME in config_post.txt is a worksheet tab name, not the spreadsheet label.
+        cfg_sheet_name = read_config().get("SHEET_NAME", "").strip()
+        resolved_tab = self._resolve_valid_worksheet_name(self.selected_sheet_id, cfg_sheet_name)
+        if resolved_tab:
+            write_config_value("SHEET_NAME", resolved_tab)
+
+        self.selected_sheet_label.configure(
+            text=f"Selected: {self.selected_sheet_name}",
+            fg=SUCCESS,
+            font=("Segoe UI", 10, "bold"),
+        )
+        if resolved_tab and resolved_tab != cfg_sheet_name:
+            self.status_var.set(f"Sheet selected: {self.selected_sheet_name} (tab: {resolved_tab})")
+        else:
+            self.status_var.set(f"Sheet selected: {self.selected_sheet_name}")
+
+    def _resolve_valid_worksheet_name(self, sheet_id: str, preferred_tab: str) -> str:
+        try:
+            gc = create_gspread_client(SERVICE_ACCOUNT_FILE)
+            spreadsheet = gc.open_by_key(sheet_id)
+            worksheets = spreadsheet.worksheets()
+            titles = [ws.title for ws in worksheets]
+            if preferred_tab and preferred_tab in titles:
+                return preferred_tab
+            if "Bot - Post" in titles:
+                return "Bot - Post"
+            if titles:
+                return titles[0]
+        except Exception:
+            return preferred_tab
+        return preferred_tab
+
+    def add_new_sheet(self) -> None:
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Add New Sheet")
+        dialog.geometry("520x260")
+        dialog.configure(bg=CARD)
+        dialog.transient(self.root)
+        dialog.grab_set()
+
+        tk.Label(dialog, text="Add Google Sheet", bg=CARD, fg=TEXT, font=("Segoe UI", 16, "bold")).pack(pady=(16, 12))
+
+        tk.Label(dialog, text="Sheet name:", bg=CARD, fg=TEXT, font=("Segoe UI", 10)).pack(anchor="w", padx=24)
+        name_entry = tk.Entry(dialog, width=60)
+        name_entry.pack(padx=24, pady=(4, 10))
+
+        tk.Label(dialog, text="Spreadsheet URL or ID:", bg=CARD, fg=TEXT, font=("Segoe UI", 10)).pack(anchor="w", padx=24)
+        url_entry = tk.Entry(dialog, width=60)
+        url_entry.pack(padx=24, pady=(4, 14))
+
+        def _save_sheet() -> None:
+            name = name_entry.get().strip()
+            value = url_entry.get().strip()
+
+            if not name:
+                messagebox.showwarning("Invalid Input", "Please enter a sheet name.", parent=dialog)
+                return
+            if not value:
+                messagebox.showwarning("Invalid Input", "Please enter a spreadsheet URL or ID.", parent=dialog)
+                return
+
+            sheet_id = self._extract_sheet_id(value)
+            if not sheet_id:
+                messagebox.showwarning("Invalid Input", "Could not parse a spreadsheet ID.", parent=dialog)
+                return
+
+            sheets = self.load_saved_sheets()
+            if any(str(s.get("id", "")).strip() == sheet_id for s in sheets):
+                messagebox.showwarning("Duplicate", "This sheet is already in your list.", parent=dialog)
+                return
+
+            sheets.append({"name": name, "id": sheet_id})
+            self.save_sheets(sheets)
+            dialog.destroy()
+
+            self.refresh_sheet_list_ui(preserve_selection=False)
+            self.status_var.set(f"Added sheet: {name}")
+
+        button_row = tk.Frame(dialog, bg=CARD)
+        button_row.pack(pady=(0, 10))
+
+        tk.Button(
+            button_row,
+            text="Cancel",
+            command=dialog.destroy,
+            bg="#465063",
+            fg="white",
+            activebackground="#3a4352",
+            relief="flat",
+            padx=12,
+            pady=6,
+        ).pack(side="left", padx=6)
+
+        tk.Button(
+            button_row,
+            text="Add Sheet",
+            command=_save_sheet,
+            bg=SUCCESS,
+            fg="white",
+            activebackground="#2fab72",
+            relief="flat",
+            padx=12,
+            pady=6,
+        ).pack(side="left", padx=6)
 
     def on_close(self) -> None:
         if self.is_running and self.process:

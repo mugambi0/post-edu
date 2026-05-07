@@ -23,7 +23,7 @@ import requests
 import asyncio
 from pathlib import Path
 from typing import Optional, Dict, List, Any
-from datetime import datetime
+from datetime import datetime, timedelta
 from gspread import Client
 from gspread.exceptions import APIError, WorksheetNotFound
 from google.oauth2.service_account import Credentials as GoogleCredentials
@@ -282,6 +282,76 @@ class PostBotPlaywright:
     def _base_program_name(self, value: str) -> str:
         # Strip trailing qualifier like "(Graduate Certificate)" / "(Bachelors)"
         return re.sub(r"\s*\([^)]*\)\s*$", "", (value or "").strip())
+
+    def _parse_dob_components(self, dob_raw: str) -> tuple[str, str, str]:
+        """Parse DOB from multiple common sheet formats into MM, DD, YYYY."""
+        default = ("01", "01", "1990")
+        dob = (dob_raw or "").strip()
+        if not dob:
+            return default
+
+        # Excel serial date fallback (rare in sheets exports).
+        if dob.isdigit() and len(dob) >= 5:
+            try:
+                serial_date = datetime(1899, 12, 30) + timedelta(days=int(dob))
+                return (
+                    str(serial_date.month).zfill(2),
+                    str(serial_date.day).zfill(2),
+                    str(serial_date.year),
+                )
+            except Exception:
+                pass
+
+        # YYYY-MM-DD / YYYY/MM/DD
+        iso_match = re.match(r"^\s*(\d{4})[/-](\d{1,2})[/-](\d{1,2})\s*$", dob)
+        if iso_match:
+            year, month, day = iso_match.groups()
+            return (month.zfill(2), day.zfill(2), year)
+
+        # MM-DD-YYYY / MM/DD/YYYY
+        us_match = re.match(r"^\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\s*$", dob)
+        if us_match:
+            month, day, year = us_match.groups()
+            return (month.zfill(2), day.zfill(2), year)
+
+        # MM-DD-YY / MM/DD/YY
+        us_short_match = re.match(r"^\s*(\d{1,2})[/-](\d{1,2})[/-](\d{2})\s*$", dob)
+        if us_short_match:
+            month, day, short_year = us_short_match.groups()
+            year = f"20{short_year}" if int(short_year) <= 30 else f"19{short_year}"
+            return (month.zfill(2), day.zfill(2), year)
+
+        # Final fallback: let datetime parser try common textual formats.
+        for fmt in ("%b %d %Y", "%B %d %Y", "%d %b %Y", "%d %B %Y"):
+            try:
+                dt = datetime.strptime(dob, fmt)
+                return (str(dt.month).zfill(2), str(dt.day).zfill(2), str(dt.year))
+            except Exception:
+                continue
+
+        return default
+
+    def _format_us_phone(self, raw_phone: str) -> str:
+        digits = re.sub(r"[^0-9]", "", raw_phone or "")
+        if len(digits) >= 10:
+            d = digits[:10]
+            return f"({d[:3]}) {d[3:6]}-{d[6:10]}"
+        return ""
+
+    def _value_from_header_candidates(self, row: List[str], headers: List[str], candidates: List[str]) -> str:
+        """Return row value where header text contains any candidate phrase."""
+        norm_candidates = [c.strip().lower() for c in candidates if c and c.strip()]
+        if not norm_candidates:
+            return ""
+
+        for idx, header in enumerate(headers):
+            h = (header or "").strip().lower()
+            if not h:
+                continue
+            if any(candidate in h for candidate in norm_candidates):
+                if idx < len(row) and row[idx]:
+                    return str(row[idx]).strip()
+        return ""
 
     def _load_ineligible_programs(self) -> Dict[str, Dict[str, str]]:
         """Load persistent ineligible-program map keyed by normalized base program name."""
@@ -1259,7 +1329,12 @@ class PostBotPlaywright:
                 await self._human_delay(200, 400)
                 phone_input = page.locator("input#dayphone")
                 await phone_input.fill("")
-                phone_digits = re.sub(r"[^0-9]", "", phone)[:10]
+                # Extract digits, handle country code: if starts with 1 and 11 digits, skip the 1
+                all_digits = re.sub(r"[^0-9]", "", phone)
+                if len(all_digits) == 11 and all_digits[0] == '1':
+                    phone_digits = all_digits[1:]  # Skip country code
+                else:
+                    phone_digits = all_digits[-10:] if len(all_digits) >= 10 else all_digits.ljust(10, '0')
                 await self._humanized_typing(phone_input, phone_digits)
                 self.logger.info(f"  ✓ Phone: {phone_digits}")
             except Exception as e:
@@ -1414,6 +1489,40 @@ class PostBotPlaywright:
                 
                 # Wait for dropdown to be enabled after clicking Online
                 await page.wait_for_timeout(2000)
+                
+                # Step 13a: Handle "Online Degree" field (name='input_27') - required field
+                try:
+                    self.logger.info("  > Looking for Online Degree field (input_27)...")
+                    online_degree_select = page.locator("select[name='input_27'], select[id*='_27']").first
+                    
+                    # Wait for it to be visible
+                    try:
+                        await online_degree_select.wait_for(state="visible", timeout=8000)
+                    except:
+                        self.logger.warning("  ⚠ Online Degree field not visible, skipping")
+                        online_degree_select = None
+                    
+                    if online_degree_select:
+                        # Check if disabled
+                        is_disabled = await online_degree_select.get_attribute("disabled")
+                        if not is_disabled:
+                            # Select the first non-placeholder option
+                            await page.evaluate(
+                                """(sel) => {
+                                    for (let opt of sel.options) {
+                                        if (opt.value && !opt.text.toLowerCase().includes('please') && !opt.text.toLowerCase().includes('choose') && !opt.text.toLowerCase().includes('select')) {
+                                            sel.value = opt.value;
+                                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                                            return opt.text;
+                                        }
+                                    }
+                                }""",
+                                await online_degree_select.element_handle()
+                            )
+                            selected_text = await online_degree_select.input_value()
+                            self.logger.info(f"  > Online Degree selected via JavaScript")
+                except Exception as e:
+                    self.logger.warning(f"  ⚠ Online Degree field handling failed: {e}")
                 
                 # Find Area of Study dropdown (find it first, then check enabled state)
                 aos_select = page.locator("select[name='input_28'], select[id*='_28']").first
@@ -1899,7 +2008,12 @@ class PostBotPlaywright:
                 phone_input = page.locator("input[id*='_17_raw'], input.iti__tel-input, input[type='tel']").first
                 await phone_input.click()
                 await phone_input.fill("")
-                phone_digits = re.sub(r"[^0-9]", "", phone)[:10]
+                # Extract digits, handle country code: if starts with 1 and 11 digits, skip the 1
+                all_digits = re.sub(r"[^0-9]", "", phone)
+                if len(all_digits) == 11 and all_digits[0] == '1':
+                    phone_digits = all_digits[1:]  # Skip country code
+                else:
+                    phone_digits = all_digits[-10:] if len(all_digits) >= 10 else all_digits.ljust(10, '0')
                 
                 # Ensure we have exactly 10 digits for US phone validation
                 if len(phone_digits) < 10:
@@ -2077,6 +2191,9 @@ class PostBotPlaywright:
             dob_month = student_data.get("DOB_MONTH", "01")
             dob_day = student_data.get("DOB_DAY", "01")
             dob_year = student_data.get("DOB_YEAR", "1990")
+            parent_first = (student_data.get("PARENT1_FIRST_NAME", "") or "").strip()
+            parent_last = (student_data.get("PARENT1_LAST_NAME", "") or "").strip()
+            parent_phone = (student_data.get("PARENT1_PHONE", "") or "").strip()
             
             # Step 31: Gender selection
             self.logger.info("[Step 31] Selecting Gender...")
@@ -2190,12 +2307,30 @@ class PostBotPlaywright:
             self.logger.info("[Step 33] Selecting Birth Month...")
             try:
                 await self._human_delay(300, 600)
-                month_value = str(int(dob_month))
-                success, method = await self._forced_select_option(page, "select[id*='_15_1']", value=month_value)
+                month_int = max(1, min(12, int(str(dob_month))))
+                month_value = str(month_int)
+                month_label_short = datetime(2000, month_int, 1).strftime("%b")
+                month_label_long = datetime(2000, month_int, 1).strftime("%B")
+
+                attempts = [
+                    {"value": month_value},
+                    {"value": str(month_int).zfill(2)},
+                    {"label": month_label_short},
+                    {"label": month_label_long},
+                ]
+                success = False
+                method = ""
+                for attempt in attempts:
+                    ok, how = await self._forced_select_option(page, "select[id*='_15_1']", **attempt)
+                    if ok:
+                        success = True
+                        method = how
+                        break
+
                 if success:
-                    self.logger.info(f"  > Birth Month: {dob_month} ({method})")
+                    self.logger.info(f"  > Birth Month: {month_int} ({method})")
                 else:
-                    raise Exception(f"Birth Month selection failed: {method}")
+                    raise Exception("Birth Month selection failed")
             except Exception as e:
                 self.logger.error(f"  X Birth Month selection failed: {e}")
                 raise
@@ -2204,12 +2339,25 @@ class PostBotPlaywright:
             self.logger.info("[Step 34] Selecting Birth Day...")
             try:
                 await self._human_delay(300, 600)
-                day_value = str(int(dob_day))
-                success, method = await self._forced_select_option(page, "select[id*='_15_2']", value=day_value)
+                day_int = max(1, min(31, int(str(dob_day))))
+                attempts = [
+                    {"value": str(day_int)},
+                    {"value": str(day_int).zfill(2)},
+                    {"label": str(day_int)},
+                ]
+                success = False
+                method = ""
+                for attempt in attempts:
+                    ok, how = await self._forced_select_option(page, "select[id*='_15_2']", **attempt)
+                    if ok:
+                        success = True
+                        method = how
+                        break
+
                 if success:
-                    self.logger.info(f"  > Birth Day: {dob_day} ({method})")
+                    self.logger.info(f"  > Birth Day: {day_int} ({method})")
                 else:
-                    raise Exception(f"Birth Day selection failed: {method}")
+                    raise Exception("Birth Day selection failed")
             except Exception as e:
                 self.logger.error(f"  X Birth Day selection failed: {e}")
                 raise
@@ -2218,14 +2366,194 @@ class PostBotPlaywright:
             self.logger.info("[Step 35] Selecting Birth Year...")
             try:
                 await self._human_delay(300, 600)
-                success, method = await self._forced_select_option(page, "select[id*='_15_3']", value=str(dob_year))
+                year_text = str(dob_year).strip()[:4]
+                attempts = [
+                    {"value": year_text},
+                    {"label": year_text},
+                ]
+                success = False
+                method = ""
+                for attempt in attempts:
+                    ok, how = await self._forced_select_option(page, "select[id*='_15_3']", **attempt)
+                    if ok:
+                        success = True
+                        method = how
+                        break
+
                 if success:
-                    self.logger.info(f"  > Birth Year: {dob_year} ({method})")
+                    self.logger.info(f"  > Birth Year: {year_text} ({method})")
                 else:
-                    raise Exception(f"Birth Year selection failed: {method}")
+                    raise Exception("Birth Year selection failed")
             except Exception as e:
                 self.logger.error(f"  X Birth Year selection failed: {e}")
                 raise
+
+            # Ensure DOB selects are not still on placeholder values.
+            try:
+                dob_validation = await self._safe_page_evaluate(
+                    page,
+                    """
+                    () => {
+                        const getState = (sel) => {
+                            if (!sel) return { ok: false, value: '', text: '', index: -1 };
+                            const idx = sel.selectedIndex;
+                            const opt = idx >= 0 ? sel.options[idx] : null;
+                            const text = (opt && opt.text) ? opt.text.trim() : '';
+                            const value = (sel.value || '').trim();
+                            const placeholder = /day|month|year|select|choose/i.test(text);
+                            return {
+                                ok: idx > 0 && !!value && !placeholder,
+                                value,
+                                text,
+                                index: idx,
+                            };
+                        };
+                        const month = getState(document.querySelector("select[id*='_15_1']"));
+                        const day = getState(document.querySelector("select[id*='_15_2']"));
+                        const year = getState(document.querySelector("select[id*='_15_3']"));
+                        return { ok: month.ok && day.ok && year.ok, month, day, year };
+                    }
+                    """,
+                )
+                if not dob_validation.get("ok"):
+                    raise Exception(f"DOB select validation failed: {dob_validation}")
+                self.logger.info("  > DOB validation: selected month/day/year are non-placeholder")
+            except Exception as e:
+                self.logger.error(f"  X DOB validation failed: {e}")
+                raise
+
+            # Step 35B: Parent/Guardian #1 required fields (form variant)
+            self.logger.info("[Step 35B] Filling Parent/Guardian #1 required fields when present...")
+            try:
+                await self._human_delay(300, 600)
+
+                if not parent_first:
+                    parent_first = (student_data.get("FIRST_NAME") or "").strip()
+                if not parent_last:
+                    parent_last = (student_data.get("LAST_NAME") or "").strip()
+                if not parent_phone:
+                    parent_phone = (student_data.get("PHONE") or "").strip()
+
+                parent_phone_fmt = self._format_us_phone(parent_phone)
+
+                async def _fill_input_by_label_fragments(label_fragments: List[str], value: str, input_kind: str = "text"):
+                    if not value:
+                        return {"success": False, "reason": "empty value"}
+                    return await self._safe_page_evaluate(
+                        page,
+                        """
+                        ({ labelFragments, value, inputKind }) => {
+                            const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+                            const labels = Array.from(document.querySelectorAll('label'));
+                            const fragments = (labelFragments || []).map(norm).filter(Boolean);
+
+                            const matchesLabel = (txt) => {
+                                const t = norm(txt);
+                                return fragments.some((f) => t.includes(f));
+                            };
+
+                            const findInputNearLabel = (label) => {
+                                if (!label) return null;
+                                if (label.htmlFor) {
+                                    const linked = document.getElementById(label.htmlFor);
+                                    if (linked && linked.tagName === 'INPUT') return linked;
+                                }
+
+                                const field = label.closest('.gfield, .ginput_container, fieldset, .gform_page, .gform_body') || label.parentElement;
+                                if (field) {
+                                    const preferred = inputKind === 'tel'
+                                        ? field.querySelector("input[type='tel'], input[name*='phone' i], input[id*='phone' i]")
+                                        : field.querySelector("input[type='text'], input[type='email'], input:not([type]), input[type='tel']");
+                                    if (preferred) return preferred;
+                                }
+
+                                let sib = label.nextElementSibling;
+                                while (sib) {
+                                    const candidate = sib.matches && sib.matches('input') ? sib : (sib.querySelector ? sib.querySelector('input') : null);
+                                    if (candidate) return candidate;
+                                    sib = sib.nextElementSibling;
+                                }
+                                return null;
+                            };
+
+                            const targetLabel = labels.find((l) => matchesLabel(l.textContent));
+                            if (!targetLabel) return { success: false, reason: 'label not found', fragments };
+
+                            const input = findInputNearLabel(targetLabel);
+                            if (!input) return { success: false, reason: 'input not found' };
+
+                            input.scrollIntoView({ behavior: 'instant', block: 'center' });
+                            input.value = value;
+                            input.dispatchEvent(new Event('input', { bubbles: true }));
+                            input.dispatchEvent(new Event('change', { bubbles: true }));
+                            input.dispatchEvent(new Event('blur', { bubbles: true }));
+
+                            return {
+                                success: true,
+                                label: (targetLabel.textContent || '').trim(),
+                                inputName: input.name || '',
+                                inputId: input.id || '',
+                            };
+                        }
+                        """,
+                        {"labelFragments": label_fragments, "value": value, "inputKind": input_kind},
+                    )
+
+                first_result = await _fill_input_by_label_fragments(
+                    [
+                        "parent/guardian #1 name",
+                        "parent/guardian #1 first name",
+                        "parent guardian #1 first name",
+                        "parent/guardian 1 first name",
+                        "parent 1 first name",
+                        "first name",
+                    ],
+                    parent_first,
+                    "text",
+                )
+                last_result = await _fill_input_by_label_fragments(
+                    [
+                        "parent/guardian #1 last name",
+                        "parent guardian #1 last name",
+                        "parent/guardian 1 last name",
+                        "parent 1 last name",
+                        "last name",
+                    ],
+                    parent_last,
+                    "text",
+                )
+                phone_result = await _fill_input_by_label_fragments(
+                    [
+                        "parent/guardian #1 phone number",
+                        "parent guardian #1 phone number",
+                        "parent/guardian 1 phone",
+                        "parent 1 phone",
+                        "phone number",
+                    ],
+                    parent_phone_fmt,
+                    "tel",
+                )
+
+                parent_address = (student_data.get("ADDRESS1") or "").strip()
+                address_result = await _fill_input_by_label_fragments(
+                    [
+                        "parent/guardian #1 address",
+                        "parent guardian #1 address",
+                        "parent/guardian 1 address",
+                        "parent 1 address",
+                        "parent address",
+                        "address",
+                    ],
+                    parent_address,
+                    "text",
+                )
+
+                self.logger.info(f"  > Parent first-name fill: {first_result}")
+                self.logger.info(f"  > Parent last-name fill: {last_result}")
+                self.logger.info(f"  > Parent phone fill: {phone_result}")
+                self.logger.info(f"  > Parent address fill: {address_result}")
+            except Exception as e:
+                self.logger.warning(f"  X Parent/Guardian #1 fill step failed: {e}")
             
             # Step 36: SSN
             self.logger.info("[Step 36] Entering SSN...")
@@ -2871,273 +3199,143 @@ class PostBotPlaywright:
 
     async def _draw_canvas_signature(self, page, first_name: str, last_name: str):
         """
-        Draw the first and last initials on the Gravity Forms signature canvas (input_46_68).
-        Each initial is rendered using realistic pen-stroke paths shaped like the actual letter.
-        E.g. "John Smith" → draws 'J' on the left half, 'S' on the right half.
+        Draw the first and last initials on the Gravity Forms signature canvas.
+        Uses JS canvas 2D API directly — immune to scroll-coordinate drift.
+        E.g. "John Smith" → draws 'J' on left half, 'S' on right half.
         """
-        import math
+        first_initial = (first_name[0].upper() if first_name else 'X')
+        last_initial  = (last_name[0].upper()  if last_name  else 'X')
 
-        # ── Stroke definitions for all 26 uppercase letters ──────────────────
-        # Each value is a list of strokes; each stroke is a list of (x, y) where
-        # x ∈ [0,1] left→right and y ∈ [0,1] top→bottom within a unit letter box.
+        # Stroke paths: list-of-strokes, each stroke is list of [x,y] in unit space (0-1)
         LETTER_STROKES = {
-            'A': [
-                [(0.50, 0.05), (0.15, 0.95)],
-                [(0.50, 0.05), (0.85, 0.95)],
-                [(0.28, 0.60), (0.72, 0.60)],
-            ],
-            'B': [
-                [(0.22, 0.05), (0.22, 0.95)],
-                [(0.22, 0.05), (0.68, 0.05), (0.84, 0.15), (0.84, 0.42), (0.68, 0.50), (0.22, 0.50)],
-                [(0.22, 0.50), (0.72, 0.50), (0.90, 0.60), (0.90, 0.82), (0.72, 0.95), (0.22, 0.95)],
-            ],
-            'C': [
-                [(0.85, 0.22), (0.70, 0.08), (0.50, 0.05), (0.25, 0.10), (0.10, 0.30),
-                 (0.10, 0.50), (0.10, 0.70), (0.25, 0.90), (0.50, 0.95), (0.70, 0.92), (0.85, 0.78)],
-            ],
-            'D': [
-                [(0.22, 0.05), (0.22, 0.95)],
-                [(0.22, 0.05), (0.55, 0.05), (0.85, 0.20), (0.92, 0.50), (0.85, 0.80), (0.55, 0.95), (0.22, 0.95)],
-            ],
-            'E': [
-                [(0.80, 0.05), (0.22, 0.05), (0.22, 0.95), (0.80, 0.95)],
-                [(0.22, 0.50), (0.65, 0.50)],
-            ],
-            'F': [
-                [(0.80, 0.05), (0.22, 0.05), (0.22, 0.95)],
-                [(0.22, 0.50), (0.68, 0.50)],
-            ],
-            'G': [
-                [(0.85, 0.22), (0.70, 0.08), (0.50, 0.05), (0.25, 0.10), (0.10, 0.30),
-                 (0.10, 0.50), (0.10, 0.70), (0.25, 0.90), (0.50, 0.95), (0.70, 0.92),
-                 (0.85, 0.78), (0.85, 0.55), (0.55, 0.55)],
-            ],
-            'H': [
-                [(0.22, 0.05), (0.22, 0.95)],
-                [(0.78, 0.05), (0.78, 0.95)],
-                [(0.22, 0.50), (0.78, 0.50)],
-            ],
-            'I': [
-                [(0.30, 0.05), (0.70, 0.05)],
-                [(0.50, 0.05), (0.50, 0.95)],
-                [(0.30, 0.95), (0.70, 0.95)],
-            ],
-            'J': [
-                [(0.30, 0.05), (0.70, 0.05)],
-                [(0.55, 0.05), (0.55, 0.75), (0.50, 0.88), (0.36, 0.95), (0.22, 0.88), (0.18, 0.75)],
-            ],
-            'K': [
-                [(0.22, 0.05), (0.22, 0.95)],
-                [(0.82, 0.05), (0.22, 0.52)],
-                [(0.22, 0.52), (0.82, 0.95)],
-            ],
-            'L': [
-                [(0.22, 0.05), (0.22, 0.95), (0.82, 0.95)],
-            ],
-            'M': [
-                [(0.10, 0.95), (0.10, 0.05), (0.50, 0.58), (0.90, 0.05), (0.90, 0.95)],
-            ],
-            'N': [
-                [(0.15, 0.95), (0.15, 0.05), (0.85, 0.95), (0.85, 0.05)],
-            ],
-            'O': [
-                [(0.50, 0.05), (0.80, 0.10), (0.95, 0.30), (0.95, 0.50), (0.95, 0.70),
-                 (0.80, 0.90), (0.50, 0.95), (0.20, 0.90), (0.05, 0.70), (0.05, 0.50),
-                 (0.05, 0.30), (0.20, 0.10), (0.50, 0.05)],
-            ],
-            'P': [
-                [(0.22, 0.05), (0.22, 0.95)],
-                [(0.22, 0.05), (0.68, 0.05), (0.86, 0.18), (0.86, 0.42), (0.68, 0.52), (0.22, 0.52)],
-            ],
-            'Q': [
-                [(0.50, 0.05), (0.80, 0.10), (0.95, 0.30), (0.95, 0.50), (0.95, 0.70),
-                 (0.80, 0.90), (0.50, 0.95), (0.20, 0.90), (0.05, 0.70), (0.05, 0.50),
-                 (0.05, 0.30), (0.20, 0.10), (0.50, 0.05)],
-                [(0.62, 0.72), (0.88, 0.95)],
-            ],
-            'R': [
-                [(0.22, 0.05), (0.22, 0.95)],
-                [(0.22, 0.05), (0.68, 0.05), (0.86, 0.18), (0.86, 0.42), (0.68, 0.52), (0.22, 0.52)],
-                [(0.50, 0.52), (0.88, 0.95)],
-            ],
-            'S': [
-                [(0.82, 0.20), (0.70, 0.07), (0.50, 0.05), (0.28, 0.10), (0.18, 0.25),
-                 (0.22, 0.42), (0.40, 0.50), (0.60, 0.58), (0.78, 0.73), (0.78, 0.85),
-                 (0.65, 0.93), (0.50, 0.95), (0.28, 0.92), (0.18, 0.80)],
-            ],
-            'T': [
-                [(0.10, 0.05), (0.90, 0.05)],
-                [(0.50, 0.05), (0.50, 0.95)],
-            ],
-            'U': [
-                [(0.15, 0.05), (0.15, 0.70), (0.20, 0.85), (0.35, 0.95), (0.50, 0.95),
-                 (0.65, 0.95), (0.80, 0.85), (0.85, 0.70), (0.85, 0.05)],
-            ],
-            'V': [
-                [(0.10, 0.05), (0.50, 0.95), (0.90, 0.05)],
-            ],
-            'W': [
-                [(0.05, 0.05), (0.25, 0.95), (0.50, 0.52), (0.75, 0.95), (0.95, 0.05)],
-            ],
-            'X': [
-                [(0.15, 0.05), (0.85, 0.95)],
-                [(0.85, 0.05), (0.15, 0.95)],
-            ],
-            'Y': [
-                [(0.15, 0.05), (0.50, 0.52)],
-                [(0.85, 0.05), (0.50, 0.52)],
-                [(0.50, 0.52), (0.50, 0.95)],
-            ],
-            'Z': [
-                [(0.15, 0.05), (0.85, 0.05), (0.15, 0.95), (0.85, 0.95)],
-            ],
+            'A': [[[0.50,0.05],[0.15,0.95]],[[0.50,0.05],[0.85,0.95]],[[0.28,0.60],[0.72,0.60]]],
+            'B': [[[0.22,0.05],[0.22,0.95]],[[0.22,0.05],[0.68,0.05],[0.84,0.15],[0.84,0.42],[0.68,0.50],[0.22,0.50]],[[0.22,0.50],[0.72,0.50],[0.90,0.60],[0.90,0.82],[0.72,0.95],[0.22,0.95]]],
+            'C': [[[0.85,0.22],[0.70,0.08],[0.50,0.05],[0.25,0.10],[0.10,0.30],[0.10,0.50],[0.10,0.70],[0.25,0.90],[0.50,0.95],[0.70,0.92],[0.85,0.78]]],
+            'D': [[[0.22,0.05],[0.22,0.95]],[[0.22,0.05],[0.55,0.05],[0.85,0.20],[0.92,0.50],[0.85,0.80],[0.55,0.95],[0.22,0.95]]],
+            'E': [[[0.80,0.05],[0.22,0.05],[0.22,0.95],[0.80,0.95]],[[0.22,0.50],[0.65,0.50]]],
+            'F': [[[0.80,0.05],[0.22,0.05],[0.22,0.95]],[[0.22,0.50],[0.68,0.50]]],
+            'G': [[[0.85,0.22],[0.70,0.08],[0.50,0.05],[0.25,0.10],[0.10,0.30],[0.10,0.50],[0.10,0.70],[0.25,0.90],[0.50,0.95],[0.70,0.92],[0.85,0.78],[0.85,0.55],[0.55,0.55]]],
+            'H': [[[0.22,0.05],[0.22,0.95]],[[0.78,0.05],[0.78,0.95]],[[0.22,0.50],[0.78,0.50]]],
+            'I': [[[0.30,0.05],[0.70,0.05]],[[0.50,0.05],[0.50,0.95]],[[0.30,0.95],[0.70,0.95]]],
+            'J': [[[0.30,0.05],[0.70,0.05]],[[0.55,0.05],[0.55,0.75],[0.50,0.88],[0.36,0.95],[0.22,0.88],[0.18,0.75]]],
+            'K': [[[0.22,0.05],[0.22,0.95]],[[0.82,0.05],[0.22,0.52]],[[0.22,0.52],[0.82,0.95]]],
+            'L': [[[0.22,0.05],[0.22,0.95],[0.82,0.95]]],
+            'M': [[[0.10,0.95],[0.10,0.05],[0.50,0.58],[0.90,0.05],[0.90,0.95]]],
+            'N': [[[0.15,0.95],[0.15,0.05],[0.85,0.95],[0.85,0.05]]],
+            'O': [[[0.50,0.05],[0.80,0.10],[0.95,0.30],[0.95,0.50],[0.95,0.70],[0.80,0.90],[0.50,0.95],[0.20,0.90],[0.05,0.70],[0.05,0.50],[0.05,0.30],[0.20,0.10],[0.50,0.05]]],
+            'P': [[[0.22,0.05],[0.22,0.95]],[[0.22,0.05],[0.68,0.05],[0.86,0.18],[0.86,0.42],[0.68,0.52],[0.22,0.52]]],
+            'Q': [[[0.50,0.05],[0.80,0.10],[0.95,0.30],[0.95,0.50],[0.95,0.70],[0.80,0.90],[0.50,0.95],[0.20,0.90],[0.05,0.70],[0.05,0.50],[0.05,0.30],[0.20,0.10],[0.50,0.05]],[[0.62,0.72],[0.88,0.95]]],
+            'R': [[[0.22,0.05],[0.22,0.95]],[[0.22,0.05],[0.68,0.05],[0.86,0.18],[0.86,0.42],[0.68,0.52],[0.22,0.52]],[[0.50,0.52],[0.88,0.95]]],
+            'S': [[[0.82,0.20],[0.70,0.07],[0.50,0.05],[0.28,0.10],[0.18,0.25],[0.22,0.42],[0.40,0.50],[0.60,0.58],[0.78,0.73],[0.78,0.85],[0.65,0.93],[0.50,0.95],[0.28,0.92],[0.18,0.80]]],
+            'T': [[[0.10,0.05],[0.90,0.05]],[[0.50,0.05],[0.50,0.95]]],
+            'U': [[[0.15,0.05],[0.15,0.70],[0.20,0.85],[0.35,0.95],[0.50,0.95],[0.65,0.95],[0.80,0.85],[0.85,0.70],[0.85,0.05]]],
+            'V': [[[0.10,0.05],[0.50,0.95],[0.90,0.05]]],
+            'W': [[[0.05,0.05],[0.25,0.95],[0.50,0.52],[0.75,0.95],[0.95,0.05]]],
+            'X': [[[0.15,0.05],[0.85,0.95]],[[0.85,0.05],[0.15,0.95]]],
+            'Y': [[[0.15,0.05],[0.50,0.52]],[[0.85,0.05],[0.50,0.52]],[[0.50,0.52],[0.50,0.95]]],
+            'Z': [[[0.15,0.05],[0.85,0.05],[0.15,0.95],[0.85,0.95]]],
         }
 
-        def _catmull_rom(points, samples_per_segment: int = 14):
-            """Smooth a polyline using a Catmull-Rom spline."""
-            if len(points) <= 2:
-                return points
-
-            padded = [points[0], *points, points[-1]]
-            out = []
-            for i in range(1, len(padded) - 2):
-                p0 = padded[i - 1]
-                p1 = padded[i]
-                p2 = padded[i + 1]
-                p3 = padded[i + 2]
-                for j in range(samples_per_segment):
-                    t = j / samples_per_segment
-                    t2 = t * t
-                    t3 = t2 * t
-                    x = 0.5 * (
-                        (2 * p1[0])
-                        + (-p0[0] + p2[0]) * t
-                        + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2
-                        + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
-                    )
-                    y = 0.5 * (
-                        (2 * p1[1])
-                        + (-p0[1] + p2[1]) * t
-                        + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2
-                        + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
-                    )
-                    out.append((x, y))
-            out.append(points[-1])
-            return out
-
-        async def draw_letter(letter: str, box_x: float, box_y: float, box_w: float, box_h: float, rng):
-            """Draw one letter with smooth, hand-drawn motion inside a screen-space box."""
-            strokes = LETTER_STROKES.get(letter.upper(), LETTER_STROKES.get('A', []))
-            if not strokes:
-                return
-
-            slant = rng.uniform(0.05, 0.14)
-            jitter_u = rng.uniform(0.004, 0.012)
-
-            for stroke_idx, stroke in enumerate(strokes):
-                if len(stroke) < 2:
-                    continue
-
-                # Build a lightly perturbed unit-space stroke, then smooth it.
-                unit_points = []
-                for ux, uy in stroke:
-                    sux = ux + slant * (1.0 - uy) * 0.22 + rng.uniform(-jitter_u, jitter_u)
-                    suy = uy + rng.uniform(-jitter_u * 0.8, jitter_u * 0.8)
-                    sux = max(0.02, min(0.98, sux))
-                    suy = max(0.02, min(0.98, suy))
-                    unit_points.append((sux, suy))
-
-                smoothed = _catmull_rom(unit_points, samples_per_segment=16)
-                if len(smoothed) < 2:
-                    continue
-
-                screen_points = [
-                    (box_x + pt[0] * box_w, box_y + pt[1] * box_h)
-                    for pt in smoothed
-                ]
-
-                sx, sy = screen_points[0]
-                if stroke_idx == 0:
-                    # Small lead-in gives a more natural signature start.
-                    lead_x = sx - box_w * rng.uniform(0.05, 0.10)
-                    lead_y = sy + box_h * rng.uniform(0.02, 0.08)
-                    await page.mouse.move(lead_x, lead_y)
-                    await page.mouse.down()
-                    await page.mouse.move(sx, sy)
-                else:
-                    await page.mouse.move(sx, sy)
-                    await page.mouse.down()
-
-                wave_phase = rng.uniform(0, math.pi * 2)
-                wave_amp = min(box_w, box_h) * rng.uniform(0.0012, 0.0026)
-
-                for idx, (tx, ty) in enumerate(screen_points[1:], start=1):
-                    # Add tiny sinusoidal wobble to avoid robotic perfect lines.
-                    wobble = math.sin((idx / 4.0) + wave_phase) * wave_amp
-                    px = tx + wobble
-                    py = ty + wobble * 0.35
-                    await page.mouse.move(px, py)
-                    await asyncio.sleep(rng.uniform(0.005, 0.012))
-
-                # Tiny tail stroke at the end of each pen-down segment.
-                ex, ey = screen_points[-1]
-                tail_x = ex + box_w * rng.uniform(0.010, 0.028)
-                tail_y = ey + box_h * rng.uniform(-0.008, 0.010)
-                await page.mouse.move(tail_x, tail_y)
-                await page.mouse.up()
-                await asyncio.sleep(rng.uniform(0.045, 0.110))
+        import json
+        strokes_a = json.dumps(LETTER_STROKES.get(first_initial, LETTER_STROKES['A']))
+        strokes_b = json.dumps(LETTER_STROKES.get(last_initial,  LETTER_STROKES['A']))
 
         try:
-            # Scroll canvas into view
+            # Scroll canvas into view and wait for scroll to settle
             await page.evaluate("""
                 () => {
-                    const canvas = document.getElementById('input_46_68');
-                    if (canvas) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const c = document.getElementById('input_46_68')
+                        || document.querySelector('canvas.gfield_signature_canvas')
+                        || document.querySelector('.gfield_signature canvas')
+                        || document.querySelector('canvas[id*="_68"]');
+                    if (c) c.scrollIntoView({ behavior: 'instant', block: 'center' });
                 }
             """)
-            await page.wait_for_timeout(800)
+            await page.wait_for_timeout(1200)
 
-            # Get canvas bounding rect via JS
-            rect = await page.evaluate("""
-                () => {
-                    const canvas = document.getElementById('input_46_68');
-                    if (!canvas) return null;
-                    const r = canvas.getBoundingClientRect();
-                    return { x: r.left, y: r.top, w: r.width, h: r.height };
-                }
+            result = await page.evaluate(f"""
+                () => {{
+                    const canvas = document.getElementById('input_46_68')
+                        || document.querySelector('canvas.gfield_signature_canvas')
+                        || document.querySelector('.gfield_signature canvas')
+                        || document.querySelector('canvas[id*="_68"]');
+                    if (!canvas) return {{ ok: false, err: 'canvas not found' }};
+
+                    const ctx = canvas.getContext('2d');
+                    const W = canvas.width  || canvas.offsetWidth  || 300;
+                    const H = canvas.height || canvas.offsetHeight || 150;
+
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.strokeStyle = '#111111';
+                    ctx.lineWidth   = Math.max(2, W / 120);
+                    ctx.lineCap     = 'round';
+                    ctx.lineJoin    = 'round';
+
+                    function drawLetter(strokes, ox, lw, lh, padTop) {{
+                        for (const stroke of strokes) {{
+                            if (!stroke || stroke.length < 2) continue;
+                            ctx.beginPath();
+                            ctx.moveTo(ox + stroke[0][0] * lw, padTop + stroke[0][1] * lh);
+                            for (let i = 1; i < stroke.length; i++) {{
+                                // Catmull-Rom-style smooth segment
+                                const prev = stroke[Math.max(0, i-1)];
+                                const cur  = stroke[i];
+                                const next = stroke[Math.min(stroke.length-1, i+1)];
+                                const cpx1 = ox + (prev[0] + (cur[0]-prev[0])*0.5) * lw;
+                                const cpy1 = padTop + (prev[1] + (cur[1]-prev[1])*0.5) * lh;
+                                const cpx2 = ox + (cur[0]  - (next[0]-cur[0])*0.15) * lw;
+                                const cpy2 = padTop + (cur[1] - (next[1]-cur[1])*0.15) * lh;
+                                ctx.bezierCurveTo(cpx1, cpy1, cpx2, cpy2,
+                                    ox + cur[0] * lw, padTop + cur[1] * lh);
+                            }}
+                            ctx.stroke();
+                        }}
+                    }}
+
+                    const padTop  = H * 0.12;
+                    const letterH = H * 0.76;
+                    const letterW = W * 0.32;
+
+                    drawLetter({strokes_a}, W * 0.08, letterW, letterH, padTop);
+                    drawLetter({strokes_b}, W * 0.54, letterW, letterH, padTop);
+
+                    // Fire pointer/mouse events so signature-pad library registers the canvas as filled
+                    const rect = canvas.getBoundingClientRect();
+                    const cx = rect.left + rect.width  / 2;
+                    const cy = rect.top  + rect.height / 2;
+                    for (const evtName of ['pointerdown','pointermove','pointerup','mousedown','mouseup']) {{
+                        canvas.dispatchEvent(new PointerEvent(evtName, {{
+                            bubbles: true, cancelable: true,
+                            clientX: cx, clientY: cy, pressure: evtName.endsWith('up') ? 0 : 0.5
+                        }}));
+                    }}
+
+                    // Also attempt to set hidden input used by GF signature addon
+                    const dataURL = canvas.toDataURL('image/png');
+                    const fieldNum = (canvas.id || '').split('_').pop();
+                    const formId   = (canvas.id || '').split('_')[1];
+                    const hiddenCandidates = [
+                        document.getElementById('input_' + formId + '_' + fieldNum + '_value'),
+                        document.querySelector('input[name="input_' + fieldNum + '"]'),
+                        document.querySelector('input[id*="input_"][id*="_' + fieldNum + '"][type="hidden"]'),
+                    ];
+                    let saved = false;
+                    for (const inp of hiddenCandidates) {{
+                        if (inp) {{ inp.value = dataURL; saved = true; break; }}
+                    }}
+
+                    return {{ ok: true, W, H, saved }};
+                }}
             """)
 
-            if not rect:
-                self.logger.warning("  ! Signature canvas not found — skipping signature")
-                return
-
-            cx = rect['x']
-            cy = rect['y']
-            w  = rect['w']
-            h  = rect['h']
-
-            first_initial = first_name[0].upper() if first_name else 'X'
-            last_initial  = last_name[0].upper()  if last_name  else 'X'
-            rng = random.Random(f"{first_name}|{last_name}")
-
-            # Slight overlap and baseline mismatch creates a more handwritten look.
-            letter_w = w * rng.uniform(0.31, 0.35)
-            letter_h = h * rng.uniform(0.72, 0.80)
-            margin_top = h * rng.uniform(0.11, 0.17)
-            left_x = cx + w * rng.uniform(0.07, 0.11)
-            right_x = cx + w * rng.uniform(0.51, 0.58)
-            right_y = cy + margin_top + h * rng.uniform(-0.03, 0.03)
-
-            self.logger.info(
-                f"[Step D-3] Drawing initials '{first_initial} {last_initial}' "
-                f"on signature canvas..."
-            )
-
-            await draw_letter(first_initial, left_x, cy + margin_top, letter_w, letter_h, rng)
-            await asyncio.sleep(rng.uniform(0.10, 0.20))
-            await draw_letter(last_initial, right_x, right_y, letter_w, letter_h, rng)
-
-            self.logger.info(f"  ✓ Signature drawn ({first_initial}{last_initial})")
+            if result and result.get('ok'):
+                self.logger.info(
+                    f"  ✓ Signature drawn ({first_initial}{last_initial}) "
+                    f"on {result['W']}×{result['H']} canvas "
+                    f"(hidden input saved: {result.get('saved', False)})"
+                )
+            else:
+                self.logger.warning(f"  ! Signature canvas not found: {result}")
 
         except Exception as e:
             self.logger.error(f"  ✗ Signature drawing failed: {e}")
@@ -3357,6 +3555,10 @@ class PostBotPlaywright:
                 self.logger.warning(f"⚠️ Could not update in-progress status: {e}")
             
             # Extract student data from row
+            # Column mapping: 0=COMMENT, 1=ADSP, 2=SSN, 3=DOB, 4=F.NAME, 5=M.NAME, 6=L.NAME,
+            # 7=ADDRESS, 8=CITY, 9=STATE, 10=ZIP, 11=USERNAME, 12=F_EMAIL, 13=AUTHENTICATOR,
+            # 14=BACKUP_CODE, 15=PHONE NO., 16=GENDER, 17=HighSchool, 18=HS Grad Year,
+            # 19=STATUS, 20=Program Applied, 21=IP Used, ..., 27=Parent1 First Name, 28=Parent1 Last Name
             student_data = {
                 "SSN": row[2].strip() if len(row) > 2 and row[2] else "",
                 "DOB": row[3].strip() if len(row) > 3 and row[3] else "",
@@ -3368,22 +3570,100 @@ class PostBotPlaywright:
                 "ADDRESS_STATE": row[9].strip() if len(row) > 9 and row[9] else "",
                 "ADDRESS_ZIP": row[10].strip() if len(row) > 10 and row[10] else "",
                 "EMAIL": row[12].strip() if len(row) > 12 and row[12] else "",
-                "PHONE": row[14].strip() if len(row) > 14 and row[14] else "",
-                "GENDER": row[15].strip() if len(row) > 15 and row[15] else "",
+                "PHONE": row[15].strip() if len(row) > 15 and row[15] else "",
+                "GENDER": row[16].strip() if len(row) > 16 and row[16] else "",
                 "PROGRAM": row[20].strip() if len(row) > 20 and row[20] else "Business Administration",
             }
+
+            # Parent/Guardian fields are dynamic across sheet versions; map by header text when available.
+            headers = self._sheet_row_values(1)
+            parent1_first_from_header = self._value_from_header_candidates(
+                row,
+                headers,
+                [
+                    "parent/guardian #1 first name",
+                    "parent guardian #1 first name",
+                    "parent 1 first name",
+                    "guardian 1 first name",
+                    "parent first name",
+                ],
+            )
+            parent1_last_from_header = self._value_from_header_candidates(
+                row,
+                headers,
+                [
+                    "parent/guardian #1 last name",
+                    "parent guardian #1 last name",
+                    "parent 1 last name",
+                    "guardian 1 last name",
+                    "parent last name",
+                ],
+            )
+            parent1_phone_from_header = self._value_from_header_candidates(
+                row,
+                headers,
+                [
+                    "parent/guardian #1 phone",
+                    "parent guardian #1 phone",
+                    "parent 1 phone",
+                    "guardian 1 phone",
+                    "parent phone",
+                ],
+            )
+
+            _RANDOM_FIRST_NAMES = [
+                "James", "Mary", "Robert", "Patricia", "John", "Jennifer", "Michael", "Linda",
+                "David", "Barbara", "William", "Susan", "Richard", "Jessica", "Joseph", "Karen",
+                "Thomas", "Sarah", "Charles", "Lisa", "Christopher", "Nancy", "Daniel", "Betty",
+                "Matthew", "Margaret", "Anthony", "Sandra", "Mark", "Ashley",
+            ]
+            _RANDOM_LAST_NAMES = [
+                "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis",
+                "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson",
+                "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson",
+                "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson",
+            ]
+            _p1_first_generated = not parent1_first_from_header
+            _p1_last_generated = not parent1_last_from_header
+            student_data["PARENT1_FIRST_NAME"] = (parent1_first_from_header or random.choice(_RANDOM_FIRST_NAMES)).strip()
+            student_data["PARENT1_LAST_NAME"] = (parent1_last_from_header or random.choice(_RANDOM_LAST_NAMES)).strip()
+            student_data["PARENT1_PHONE"] = (parent1_phone_from_header or student_data.get("PHONE", "")).strip()
+
+            # Write random names back to Google Sheet so they're recorded
+            if _p1_first_generated or _p1_last_generated:
+                try:
+                    def _find_or_create_header_col(headers: list, header_label: str) -> int:
+                        """Return 1-based column index matching label, creating it if absent."""
+                        norm = header_label.strip().lower()
+                        for idx, h in enumerate(headers):
+                            if (h or "").strip().lower() == norm:
+                                return idx + 1  # 1-based
+                        # Not found — append after last non-empty header
+                        last_col = max((i + 1 for i, h in enumerate(headers) if (h or "").strip()), default=len(headers))
+                        new_col = last_col + 1
+                        self._sheet_update_cell(1, new_col, header_label)
+                        return new_col
+
+                    _hdr = self._sheet_row_values(1)
+                    if _p1_first_generated:
+                        _col_f = _find_or_create_header_col(_hdr, "Parent/Guardian #1 First Name")
+                        self._sheet_update_cell(row_num, _col_f, student_data["PARENT1_FIRST_NAME"])
+                        _hdr = self._sheet_row_values(1)  # refresh after possible new col
+                    if _p1_last_generated:
+                        _col_l = _find_or_create_header_col(_hdr, "Parent/Guardian #1 Last Name")
+                        self._sheet_update_cell(row_num, _col_l, student_data["PARENT1_LAST_NAME"])
+                    self.logger.info(
+                        f"  > Saved random parent name to sheet: "
+                        f"{student_data['PARENT1_FIRST_NAME']} {student_data['PARENT1_LAST_NAME']}"
+                    )
+                except Exception as _e:
+                    self.logger.warning(f"  ⚠️ Could not save random parent name to sheet: {_e}")
             
             # Parse DOB
-            dob = student_data.get("DOB", "")
-            parts = re.split(r"[/-]", dob) if dob else []
-            if len(parts) >= 3:
-                student_data["DOB_MONTH"] = parts[0].zfill(2)
-                student_data["DOB_DAY"] = parts[1].zfill(2)
-                student_data["DOB_YEAR"] = parts[2][:4]
-            else:
-                student_data["DOB_MONTH"] = "01"
-                student_data["DOB_DAY"] = "01"
-                student_data["DOB_YEAR"] = "1990"
+            dob_month, dob_day, dob_year = self._parse_dob_components(student_data.get("DOB", ""))
+            student_data["DOB_MONTH"] = dob_month
+            student_data["DOB_DAY"] = dob_day
+            student_data["DOB_YEAR"] = dob_year
             
             self.logger.info(f"📋 Extracted from Sheet:")
             self.logger.info(f"   Name: {student_data['FIRST_NAME']} {student_data['LAST_NAME']}")
@@ -3416,34 +3696,84 @@ class PostBotPlaywright:
             
             try:
                 async with self._get_playwright() as p:
-                    debug_port = await self.start_adspower_browser()
-                    if not debug_port:
-                        self.logger.error("❌ Failed to start browser")
-                        return False
-                    
-                    browser = await p.chromium.connect_over_cdp(f"http://{debug_port}")
-                    context = browser.contexts[0] if browser.contexts else await browser.new_context()
-                    
-                    await self._clear_browser_data_context(context)
-                    
-                    page = await self._get_or_create_page(context, browser)
-                    self._init_humanization(page)
-                    await self._maximize_page(page)
+                    browser = None
+                    context = None
+                    page = None
+                    keepalive_task = None
+                    current_ip = ""
 
-                    # Start keepalive to prevent CDP/proxy session from timing out
-                    keepalive_task = asyncio.create_task(self._keepalive(page))
-                    
-                    # Get current IP
-                    current_ip = await self._get_current_ip(context)
-                    if current_ip:
-                        print(f"  > IP Detected: {current_ip}")
+                    max_browser_attempts = 3 if self.proxy_enabled else 1
+                    for browser_attempt in range(1, max_browser_attempts + 1):
+                        self.logger.info(
+                            f"🌐 Launching AdsPower browser (attempt {browser_attempt}/{max_browser_attempts})..."
+                        )
+
+                        debug_port = await self.start_adspower_browser()
+                        if not debug_port:
+                            self.logger.error("❌ Failed to start browser")
+                            return False
+
+                        browser = await p.chromium.connect_over_cdp(f"http://{debug_port}")
+                        context = browser.contexts[0] if browser.contexts else await browser.new_context()
+
+                        await self._clear_browser_data_context(context)
+
+                        page = await self._get_or_create_page(context, browser)
+                        self._init_humanization(page)
+                        await self._maximize_page(page)
+
+                        current_ip = await self._get_current_ip(context)
+                        if current_ip:
+                            print(f"  > IP Detected: {current_ip}")
+                        else:
+                            self.logger.warning("⚠️ Could not detect current IP address")
+                            if context and self.current_profile_id:
+                                await self.cleanup_browser_completely(context, self.current_profile_id)
+                            try:
+                                await browser.close()
+                            except Exception:
+                                pass
+                            self._stop_adspower_profile(self.current_profile_id)
+                            if browser_attempt == max_browser_attempts:
+                                return False
+                            continue
+
+                        if self.proxy_enabled:
+                            is_ip_used, used_in_row = self.check_ip_already_used(current_ip)
+                            if is_ip_used:
+                                print(f"  > Duplicate IP detected in row {used_in_row}; rotating before application")
+                                self.logger.warning(
+                                    f"⚠️ IP {current_ip} already used in row {used_in_row} - rotating and relaunching"
+                                )
+                                if context and self.current_profile_id:
+                                    await self.cleanup_browser_completely(context, self.current_profile_id)
+                                try:
+                                    await browser.close()
+                                except Exception:
+                                    pass
+                                self._stop_adspower_profile(self.current_profile_id)
+                                await self.rotate_ip()
+                                await asyncio.sleep(10)
+                                if browser_attempt == max_browser_attempts:
+                                    self.logger.error("❌ Could not acquire a unique IP for this application")
+                                    return False
+                                continue
+
                         try:
                             ip_col = 23
                             timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                             self._sheet_update_cell(row_num, ip_col, f"{current_ip} | {timestamp}")
                         except Exception as e:
                             self.logger.warning(f"⚠️ Failed to record IP: {e}")
-                    
+
+                        # Start keepalive only after the application IP is finalized.
+                        keepalive_task = asyncio.create_task(self._keepalive(page))
+                        break
+
+                    if not page or not context:
+                        self.logger.error("❌ Failed to initialize browser context")
+                        return False
+
                     try:
                         # Navigate directly to apply.post.edu application form
                         print(f"\n[STEP 2/4] NAVIGATING TO APPLICATION")
